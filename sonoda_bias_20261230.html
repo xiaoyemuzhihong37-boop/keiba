@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏇 いろは競馬 トラックバイアス分析ポータル｜地方・中央 全会場アーカイブ</title>
+
+<!-- ===== Discord / SNS OGPカード設定 ===== -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="いろは競馬 トラックバイアス分析ポータル">
+<meta property="og:title" content="🏇 いろは競馬 トラックバイアス分析ポータル（全会場）">
+<meta property="og:description" content="園田・大井・川崎・浦和・船橋・高知・中央競馬の開催日別トラックバイアス分析ツール一覧。スマホからワンタップで距離別・枠順・4角通過順・翌日想定をチェック！">
+<meta name="theme-color" content="#2563eb">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="🏇 いろは競馬 トラックバイアス分析ポータル（全会場）">
+<meta name="twitter:description" content="地方・中央競馬の開催日別トラックバイアス分析ツールを会場別に一覧化！スマホでワンタップ閲覧">
+<!-- 画像バナーを設定する場合は以下を有効化
+<meta property="og:image" content="https://YOUR_ID.github.io/YOUR_REPO/ogp_portal.png">
+<meta name="twitter:card" content="summary_large_image">
+-->
+
+<style>
+:root {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface2: #1e293b;
+  --border: #2b384d;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --green: #10b981;
+  --amber: #f59e0b;
+  --rose: #f43f5e;
+  --purple: #a78bfa;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  padding-bottom: 56px;
+}
+a { color: inherit; text-decoration: none; }
+.container { max-width: 1100px; margin: 0 auto; padding: 18px 16px; }
+
+.hero {
+  background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 60%, #064e3b 100%);
+  border: 1px solid rgba(56,189,248,0.35);
+  border-radius: 18px; padding: 22px; margin-bottom: 18px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+}
+.hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.hero h1 { font-size: clamp(20px, 3.8vw, 28px); font-weight: 800; margin-bottom: 6px; }
+.hero p { color: #cbd5e1; font-size: 13.5px; max-width: 720px; }
+.discord-btn {
+  background: #5865F2; color: #fff; border: none; font-weight: 700; font-size: 12.5px;
+  padding: 8px 14px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+.discord-btn:hover { filter: brightness(1.1); }
+
+.featured {
+  background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(30,41,59,0.9));
+  border: 1px solid rgba(16,185,129,0.45);
+  border-radius: 16px; padding: 18px; margin-bottom: 18px;
+}
+.feat-label {
+  display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .04em;
+  background: rgba(16,185,129,0.22); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.45);
+  padding: 2px 10px; border-radius: 999px; margin-bottom: 8px;
+}
+.feat-row { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+.feat-title { font-size: 19px; font-weight: 800; margin-bottom: 4px; }
+.feat-desc { font-size: 13.5px; color: #cbd5e1; }
+.open-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #10b981; color: #022c22; font-weight: 800; font-size: 13.5px;
+  padding: 10px 18px; border-radius: 10px; transition: .15s; white-space: nowrap;
+}
+.open-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+.controls {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px; margin-bottom: 18px;
+}
+.ctrl-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.cat-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.cat-btn {
+  background: var(--surface2); color: var(--muted); border: 1px solid var(--border);
+  padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.cat-btn.active { background: rgba(56,189,248,0.18); color: #7dd3fc; border-color: var(--accent); }
+.search-input {
+  background: #0b1120; color: var(--text); border: 1px solid var(--border);
+  border-radius: 10px; padding: 8px 12px; font-size: 13px; min-width: 230px; flex: 1; max-width: 340px;
+}
+.venue-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.v-chip {
+  background: #0f172a; color: #cbd5e1; border: 1px solid var(--border);
+  padding: 5px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.v-chip.active { background: rgba(16,185,129,0.18); color: #6ee7b7; border-color: var(--green); }
+.v-cnt { font-size: 10.5px; background: rgba(255,255,255,0.08); padding: 0 6px; border-radius: 999px; color: var(--muted); }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; margin-bottom: 24px; }
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px;
+  transition: .15s;
+}
+.card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.v-badge {
+  font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 6px;
+}
+.vb-local { background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+.vb-jra { background: rgba(167,139,250,0.18); color: #ddd6fe; border: 1px solid rgba(167,139,250,0.35); }
+.cond-tag { font-size: 11.5px; color: #fcd34d; font-weight: 700; }
+.card-date { font-size: 12px; color: var(--muted); font-weight: 700; }
+.card-title { font-size: 16px; font-weight: 800; color: #fff; }
+.card-summary { font-size: 13px; color: #cbd5e1; }
+.kpi-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.kpi-mini {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 9px;
+}
+.kpi-mini span { display: block; font-size: 10.5px; color: var(--muted); }
+.kpi-mini strong { font-size: 13px; color: #fff; }
+.tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.tag { font-size: 11px; color: #93c5fd; background: rgba(56,189,248,0.1); padding: 2px 8px; border-radius: 999px; }
+.card-foot { margin-top: auto; display: flex; gap: 8px; padding-top: 6px; }
+.card-link {
+  flex: 1; text-align: center; background: rgba(56,189,248,0.16); color: #7dd3fc;
+  border: 1px solid rgba(56,189,248,0.35); padding: 8px; border-radius: 8px; font-weight: 800; font-size: 12.5px;
+}
+.card-link:hover { background: rgba(56,189,248,0.26); }
+.card-share {
+  background: var(--surface2); color: #cbd5e1; border: 1px solid var(--border);
+  padding: 8px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.empty { text-align: center; padding: 36px 16px; color: var(--muted); background: var(--surface); border-radius: 14px; border: 1px dashed var(--border); }
+
+/* 管理人用：新規レポート追加ジェネレーター */
+details.admin-box {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px 16px;
+}
+details.admin-box summary {
+  font-size: 14px; font-weight: 800; cursor: pointer; color: #fcd34d;
+  list-style: none; display: flex; justify-content: space-between; align-items: center;
+}
+.gen-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 14px 0; }
+.field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
+.field input, .field select {
+  width: 100%; background: #0b1120; color: #fff; border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 10px; font-size: 12.5px;
+}
+.code-out {
+  background: #090e1a; border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px; white-space: pre-wrap; color: #a7f3d0; margin-top: 10px;
+}
+.gen-btn {
+  background: #f59e0b; color: #1f1300; border: none; font-weight: 800;
+  padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 12.5px;
+}
+.toast {
+  position: fixed; bottom: 20px; right: 20px; z-index: 100;
+  background: #10b981; color: #022c22; font-weight: 800; font-size: 13px;
+  padding: 10px 16px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  opacity: 0; transform: translateY(10px); transition: .2s; pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="hero">
+    <div class="hero-top">
+      <div>
+        <h1>🏇 いろは競馬 トラックバイアス分析ポータル</h1>
+        <p>地方競馬（園田・大井・川崎・浦和・船橋・高知）＆ 中央競馬（中山・東京・京都・中京・阪神）の開催日別トラックバイアス分析ツールをひとまとめ。スマホからワンタップでチェックできます！</p>
+      </div>
+      <button class="discord-btn" onclick="copyPortalShare()">💬 ポータルURLをDiscord共有</button>
+    </div>
+  </div>
+
+  <!-- 最新レポート大きく表示 -->
+  <div id="featuredBox"></div>
+
+  <!-- 絞り込み＆検索 -->
+  <div class="controls">
+    <div class="ctrl-row">
+      <div class="cat-tabs" id="catTabs">
+        <button class="cat-btn active" data-cat="all" onclick="setCat('all')">すべて</button>
+        <button class="cat-btn" data-cat="地方" onclick="setCat('地方')">🏟️ 地方競馬</button>
+        <button class="cat-btn" data-cat="中央" onclick="setCat('中央')">🏆 中央競馬</button>
+      </div>
+      <input class="search-input" id="searchInput" type="text" placeholder="🔍 会場・日付・馬場・特徴で検索..." oninput="renderList()">
+    </div>
+    <div class="venue-chips" id="venueChips"></div>
+  </div>
+
+  <!-- レポート一覧 -->
+  <div class="cards" id="cardGrid"></div>
+
+  <!-- 管理人用：新規レポート追加ジェネレーター -->
+  <details class="admin-box">
+    <summary>
+      <span>🛠️ 管理人ツール：新しい開催日の追加コード作成（コピペで10秒更新）</span>
+      <span style="font-size:12px;color:var(--muted);">タップで開閉</span>
+    </summary>
+    <p style="font-size:12.5px;color:#cbd5e1;margin-top:8px;">
+      新しい分析HTML（例：<code>sonoda_bias_20261231.html</code>）をGitHubへアップしたら、下のフォームに入力して生成されたコードを <code>index.html</code> の <strong><code>const REPORTS = [</code> の先頭</strong>へ貼るだけで一覧に追加されます！
+    </p>
+    <div class="gen-grid">
+      <div class="field"><label>開催日（YYYY-MM-DD）</label><input id="gDate" value="2026-12-31"></div>
+      <div class="field"><label>曜日</label><input id="gDow" value="木"></div>
+      <div class="field"><label>区分</label>
+        <select id="gCat"><option value="地方">地方</option><option value="中央">中央</option></select>
+      </div>
+      <div class="field"><label>会場</label>
+        <select id="gVenue">
+          <option>園田</option><option>大井</option><option>川崎</option><option>浦和</option><option>船橋</option><option>高知</option>
+          <option>中山</option><option>東京</option><option>京都</option><option>中京</option><option>阪神</option>
+        </select>
+      </div>
+      <div class="field"><label>HTMLファイル名</label><input id="gFile" value="sonoda_bias_20261231.html"></div>
+      <div class="field"><label>天候・馬場</label><input id="gCond" value="晴・ダ良"></div>
+      <div class="field"><label>一言見出し</label><input id="gHeadline" value="外枠先行＆3角早め進出が優勢"></div>
+      <div class="field"><label>主要KPI①</label><input id="gKpi1" value="4角3番手以内 10/12勝"></div>
+      <div class="field"><label>主要KPI②</label><input id="gKpi2" value="外枠(6〜8枠) 7勝"></div>
+      <div class="field"><label>タグ（カンマ区切り）</label><input id="gTags" value="外枠有利,前残り,3角捲り"></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="gen-btn" onclick="generateEntry()">⚡ 追加コードを生成</button>
+      <button class="gen-btn" style="background:#10b981;color:#022c22;" onclick="copyGenerated()">📋 生成コードをコピー</button>
+    </div>
+    <div class="code-out" id="genOutput">ここに REPORTS 追記用のコードが出ます</div>
+  </details>
+</div>
+
+<div class="toast" id="toast">コピーしました！</div>
+
+<script>
+// =========================================================================
+// 📌 ここに追加するだけで全会場ポータルが自動更新されます（新しい日付を先頭に！）
+// =========================================================================
+const REPORTS = [
+  {
+    date: "2026-12-30",
+    dow: "水",
+    category: "地方",
+    venue: "園田",
+    file: "./sonoda_bias_20261230.html",
+    condition: "晴・ダ良",
+    races: 12,
+    headline: "4角3番手以内100%＆外枠8勝！後半は3角早め捲りが急増",
+    summary: "2日連続で外枠(6〜8枠)が8勝・3着内52.8%。内枠(1〜2枠)は2日間0勝も、後半は1枠の2着残り＆3角早め捲り(9頭)が増加。",
+    kpi1Label: "4角3番手以内(1着)",
+    kpi1Val: "12/12勝 (100%)",
+    kpi2Label: "外枠6〜8枠(1着/複)",
+    kpi2Val: "8勝 / 52.8%",
+    tags: ["外枠有利", "超前残り", "後半捲り急増", "1〜2人気全勝"]
+  }
+
+  /* ====== 👇 次回追加のサンプル（コメントを外して書き換えるだけ！） ======
+  ,{
+    date: "2026-12-31",
+    dow: "木",
+    category: "地方",
+    venue: "大井",
+    file: "./oi_bias_20261231.html",
+    condition: "晴・ダ良",
+    races: 12,
+    headline: "外差し台頭＆4角外回し有利",
+    summary: "東京2歳優駿牝馬デー。後半から時計がかかり外差しが台頭。",
+    kpi1Label: "4角3番手以内",
+    kpi1Val: "7/12勝 (58.3%)",
+    kpi2Label: "外枠6〜8枠",
+    kpi2Val: "6勝 / 47.2%",
+    tags: ["外差し", "良馬場", "重賞デー"]
+  }
+  ====== */
+];
+
+// 全対応会場リスト（順に表示）
+const ALL_VENUES = [
+  { name: "園田", cat: "地方" },
+  { name: "大井", cat: "地方" },
+  { name: "川崎", cat: "地方" },
+  { name: "浦和", cat: "地方" },
+  { name: "船橋", cat: "地方" },
+  { name: "高知", cat: "地方" },
+  { name: "中山", cat: "中央" },
+  { name: "東京", cat: "中央" },
+  { name: "京都", cat: "中央" },
+  { name: "中京", cat: "中央" },
+  { name: "阪神", cat: "中央" }
+];
+
+let currentCat = "all";
+let currentVenue = "all";
+
+function setCat(cat) {
+  currentCat = cat;
+  currentVenue = "all";
+  document.querySelectorAll('#catTabs .cat-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.cat === cat);
+  });
+  renderVenueChips();
+  renderList();
+}
+
+function setVenue(v) {
+  currentVenue = currentVenue === v ? "all" : v;
+  renderVenueChips();
+  renderList();
+}
+
+function renderVenueChips() {
+  const venues = currentCat === "all" ? ALL_VENUES : ALL_VENUES.filter(v => v.cat === currentCat);
+  const counts = {};
+  REPORTS.forEach(r => counts[r.venue] = (counts[r.venue] || 0) + 1);
+  let html = `<button class="v-chip ${currentVenue==='all'?'active':''}" onclick="setVenue('all')">全会場 <span class="v-cnt">${REPORTS.filter(r => currentCat==='all'||r.category===currentCat).length}</span></button>`;
+  venues.forEach(v => {
+    const c = counts[v.name] || 0;
+    html += `<button class="v-chip ${currentVenue===v.name?'active':''}" onclick="setVenue('${v.name}')">${v.name} <span class="v-cnt">${c}</span></button>`;
+  });
+  document.getElementById('venueChips').innerHTML = html;
+}
+
+function renderFeatured() {
+  if (!REPORTS.length) return;
+  const latest = [...REPORTS].sort((a,b) => b.date.localeCompare(a.date))[0];
+  document.getElementById('featuredBox').innerHTML = `
+    <div class="featured">
+      <div class="feat-label">✨ LATEST REPORT｜最新バイアス分析</div>
+      <div class="feat-row">
+        <div style="flex:1;min-width:240px;">
+          <div style="font-size:12.5px;color:#6ee7b7;font-weight:700;margin-bottom:2px;">${latest.date} (${latest.dow}) ｜ ${latest.venue}競馬 ｜ ${latest.condition}（全${latest.races}R）</div>
+          <div class="feat-title">${latest.headline}</div>
+          <div class="feat-desc">${latest.summary}</div>
+        </div>
+        <a class="open-btn" href="${latest.file}">📊 分析ツールを開く →</a>
+      </div>
+    </div>
+  `;
+}
+
+function renderList() {
+  const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+  const filtered = [...REPORTS]
+    .sort((a,b) => b.date.localeCompare(a.date))
+    .filter(r => {
+      if (currentCat !== 'all' && r.category !== currentCat) return false;
+      if (currentVenue !== 'all' && r.venue !== currentVenue) return false;
+      if (q) {
+        const hay = `${r.date} ${r.venue} ${r.condition} ${r.headline} ${r.summary} ${r.tags.join(' ')}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+  const grid = document.getElementById('cardGrid');
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1;">該当するレポートがまだ登録されていません。<br><span style="font-size:12px;">下の「管理人ツール」から新しい開催日HTMLを追加できます！</span></div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((r, i) => `
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <span class="v-badge ${r.category==='地方'?'vb-local':'vb-jra'}">${r.category}・${r.venue}</span>
+          <span class="cond-tag" style="margin-left:6px;">${r.condition}</span>
+        </div>
+        <span class="card-date">${r.date} (${r.dow})</span>
+      </div>
+      <div class="card-title">${r.headline}</div>
+      <div class="card-summary">${r.summary}</div>
+      <div class="kpi-strip">
+        <div class="kpi-mini"><span>${r.kpi1Label}</span><strong>${r.kpi1Val}</strong></div>
+        <div class="kpi-mini"><span>${r.kpi2Label}</span><strong>${r.kpi2Val}</strong></div>
+      </div>
+      <div class="tags">${r.tags.map(t => `<span class="tag">#${t}</span>`).join('')}</div>
+      <div class="card-foot">
+        <a class="card-link" href="${r.file}">📊 ツールを開く</a>
+        <button class="card-share" onclick="copyReportShare(${i})">💬 共有</button>
+      </div>
+    </div>
+  `).join('');
+  window._lastFiltered = filtered;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function getBaseUrl() {
+  if (!location.href.startsWith('http')) return 'https://（ここに公開URL）/';
+  return location.href.replace(/index\.html.*$/, '').replace(/\?.*$/, '');
+}
+
+function copyPortalShare() {
+  const url = location.href.startsWith('http') ? location.href : 'https://（ここにポータル公開URL）';
+  const msg = `🏇 **いろは競馬 トラックバイアス分析ポータル（全会場アーカイブ）**
+園田・大井・川崎・浦和・船橋・高知・中央競馬の開催日別バイアスを一覧でチェックできます👇
+${url}`;
+  navigator.clipboard.writeText(msg).then(() => showToast('ポータル共有文をコピーしました！'));
+}
+
+function copyReportShare(idx) {
+  const r = window._lastFiltered[idx];
+  const fileClean = r.file.replace(/^\.\//, '');
+  const url = getBaseUrl() + fileClean;
+  const msg = `🏇 **${r.date}(${r.dow}) ${r.venue}競馬 トラックバイアス分析（${r.condition}）**
+・${r.headline}
+・${r.kpi1Label}：${r.kpi1Val} ／ ${r.kpi2Label}：${r.kpi2Val}
+分析ツールはこちらから👇
+${url}`;
+  navigator.clipboard.writeText(msg).then(() => showToast(`${r.venue}のDiscord投稿文をコピーしました！`));
+}
+
+function generateEntry() {
+  const tags = document.getElementById('gTags').value.split(',').map(s => s.trim()).filter(Boolean);
+  const fileVal = document.getElementById('gFile').value.trim();
+  const obj = {
+    date: document.getElementById('gDate').value.trim(),
+    dow: document.getElementById('gDow').value.trim(),
+    category: document.getElementById('gCat').value,
+    venue: document.getElementById('gVenue').value,
+    file: fileVal.startsWith('./') ? fileVal : './' + fileVal,
+    condition: document.getElementById('gCond').value.trim(),
+    races: 12,
+    headline: document.getElementById('gHeadline').value.trim(),
+    summary: "ここに当日の特徴まとめを1〜2行で記載",
+    kpi1Label: "注目指標①",
+    kpi1Val: document.getElementById('gKpi1').value.trim(),
+    kpi2Label: "注目指標②",
+    kpi2Val: document.getElementById('gKpi2').value.trim(),
+    tags: tags
+  };
+  document.getElementById('genOutput').textContent = JSON.stringify(obj, null, 2) + ",";
+}
+
+function copyGenerated() {
+  const txt = document.getElementById('genOutput').textContent;
+  navigator.clipboard.writeText(txt).then(() => showToast('追記用コードをコピーしました！'));
+}
+
+renderFeatured();
+renderVenueChips();
+renderList();
+generateEntry();
+</script>
+</body>
+</html>
