@@ -2,22 +2,20 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🏇 いろは競馬 トラックバイアス分析ポータル｜地方・中央 全会場アーカイブ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>🏇 いろは競馬 トラックバイアス分析ポータル</title>
 
 <!-- ===== Discord / SNS OGPカード設定 ===== -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="いろは競馬 トラックバイアス分析ポータル">
-<meta property="og:title" content="🏇 いろは競馬 トラックバイアス分析ポータル（全会場）">
-<meta property="og:description" content="園田・大井・川崎・浦和・船橋・高知・中央競馬の開催日別トラックバイアス分析ツール一覧。スマホからワンタップで距離別・枠順・4角通過順・翌日想定をチェック！">
-<meta name="theme-color" content="#2563eb">
+<meta property="og:title" content="🏇 いろは競馬 トラックバイアス分析ポータル（12/30園田 収録）">
+<meta property="og:description" content="12/30(水)園田：4角3番手以内12/12勝(100%)・外枠8勝！距離別データ＆12/31想定馬場切替つき。地方・中央 全会場アーカイブ。">
+<meta name="theme-color" content="#10b981">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="🏇 いろは競馬 トラックバイアス分析ポータル（全会場）">
-<meta name="twitter:description" content="地方・中央競馬の開催日別トラックバイアス分析ツールを会場別に一覧化！スマホでワンタップ閲覧">
-<!-- 画像バナーを設定する場合は以下を有効化
-<meta property="og:image" content="https://YOUR_ID.github.io/YOUR_REPO/ogp_portal.png">
-<meta name="twitter:card" content="summary_large_image">
--->
+<meta name="twitter:description" content="地方・中央競馬の開催日別トラックバイアス分析ツール。スマホからワンタップで即表示！">
 
 <style>
 :root {
@@ -29,38 +27,72 @@
   --muted: #94a3b8;
   --accent: #38bdf8;
   --green: #10b981;
+  --green-soft: rgba(16,185,129,0.14);
   --amber: #f59e0b;
   --rose: #f43f5e;
   --purple: #a78bfa;
+  --radius: 14px;
 }
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
   background: var(--bg);
   color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
   line-height: 1.55;
-  padding-bottom: 56px;
+}
+body {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
 }
 a { color: inherit; text-decoration: none; }
+button { font-family: inherit; }
+
+/* View switch */
+.view { display: none; }
+.view.active { display: block; }
+
 .container { max-width: 1100px; margin: 0 auto; padding: 18px 16px; }
 
-.hero {
+/* Sticky topbar for tool view */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(11,17,32,0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+}
+.topbar-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.back-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 800; color: var(--accent); cursor: pointer;
+  background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.35);
+  padding: 7px 14px; border-radius: 999px;
+}
+.share-btn, .discord-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12.5px; font-weight: 700; color: #fff; cursor: pointer;
+  background: #5865F2; border: none; padding: 8px 14px; border-radius: 999px;
+}
+
+/* Portal Hero */
+.hero-portal {
   background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 60%, #064e3b 100%);
   border: 1px solid rgba(56,189,248,0.35);
-  border-radius: 18px; padding: 22px; margin-bottom: 18px;
+  border-radius: 18px; padding: 20px; margin-bottom: 18px;
   box-shadow: 0 12px 30px rgba(0,0,0,0.35);
 }
 .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
-.hero h1 { font-size: clamp(20px, 3.8vw, 28px); font-weight: 800; margin-bottom: 6px; }
-.hero p { color: #cbd5e1; font-size: 13.5px; max-width: 720px; }
-.discord-btn {
-  background: #5865F2; color: #fff; border: none; font-weight: 700; font-size: 12.5px;
-  padding: 8px 14px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-}
-.discord-btn:hover { filter: brightness(1.1); }
+.hero-portal h1, .hero-tool h1 { font-size: clamp(20px, 4.2vw, 28px); font-weight: 800; margin-bottom: 6px; }
+.hero-portal p, .hero-sub { color: #cbd5e1; font-size: 13.5px; max-width: 720px; }
 
+/* Featured */
 .featured {
-  background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(30,41,59,0.9));
+  background: linear-gradient(135deg, rgba(16,185,129,0.18), rgba(30,41,59,0.92));
   border: 1px solid rgba(16,185,129,0.45);
   border-radius: 16px; padding: 18px; margin-bottom: 18px;
 }
@@ -70,15 +102,15 @@ a { color: inherit; text-decoration: none; }
   padding: 2px 10px; border-radius: 999px; margin-bottom: 8px;
 }
 .feat-row { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
-.feat-title { font-size: 19px; font-weight: 800; margin-bottom: 4px; }
+.feat-title { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
 .feat-desc { font-size: 13.5px; color: #cbd5e1; }
 .open-btn {
-  display: inline-flex; align-items: center; gap: 6px;
-  background: #10b981; color: #022c22; font-weight: 800; font-size: 13.5px;
-  padding: 10px 18px; border-radius: 10px; transition: .15s; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  background: #10b981; color: #022c22; font-weight: 800; font-size: 14px;
+  padding: 12px 20px; border-radius: 10px; border: none; cursor: pointer; white-space: nowrap;
 }
-.open-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
 
+/* Controls */
 .controls {
   background: var(--surface); border: 1px solid var(--border);
   border-radius: 14px; padding: 14px; margin-bottom: 18px;
@@ -92,7 +124,7 @@ a { color: inherit; text-decoration: none; }
 .cat-btn.active { background: rgba(56,189,248,0.18); color: #7dd3fc; border-color: var(--accent); }
 .search-input {
   background: #0b1120; color: var(--text); border: 1px solid var(--border);
-  border-radius: 10px; padding: 8px 12px; font-size: 13px; min-width: 230px; flex: 1; max-width: 340px;
+  border-radius: 10px; padding: 8px 12px; font-size: 13px; min-width: 210px; flex: 1; max-width: 340px;
 }
 .venue-chips { display: flex; flex-wrap: wrap; gap: 7px; }
 .v-chip {
@@ -103,17 +135,14 @@ a { color: inherit; text-decoration: none; }
 .v-chip.active { background: rgba(16,185,129,0.18); color: #6ee7b7; border-color: var(--green); }
 .v-cnt { font-size: 10.5px; background: rgba(255,255,255,0.08); padding: 0 6px; border-radius: 999px; color: var(--muted); }
 
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; margin-bottom: 24px; }
+/* Cards */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-bottom: 24px; }
 .card {
   background: var(--surface); border: 1px solid var(--border);
   border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px;
-  transition: .15s;
 }
-.card:hover { border-color: var(--accent); transform: translateY(-2px); }
 .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.v-badge {
-  font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 6px;
-}
+.v-badge { font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 6px; }
 .vb-local { background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
 .vb-jra { background: rgba(167,139,250,0.18); color: #ddd6fe; border: 1px solid rgba(167,139,250,0.35); }
 .cond-tag { font-size: 11.5px; color: #fcd34d; font-weight: 700; }
@@ -121,54 +150,115 @@ a { color: inherit; text-decoration: none; }
 .card-title { font-size: 16px; font-weight: 800; color: #fff; }
 .card-summary { font-size: 13px; color: #cbd5e1; }
 .kpi-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.kpi-mini {
-  background: var(--surface2); border: 1px solid var(--border);
-  border-radius: 8px; padding: 7px 9px;
-}
+.kpi-mini { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; }
 .kpi-mini span { display: block; font-size: 10.5px; color: var(--muted); }
 .kpi-mini strong { font-size: 13px; color: #fff; }
 .tags { display: flex; flex-wrap: wrap; gap: 5px; }
 .tag { font-size: 11px; color: #93c5fd; background: rgba(56,189,248,0.1); padding: 2px 8px; border-radius: 999px; }
 .card-foot { margin-top: auto; display: flex; gap: 8px; padding-top: 6px; }
 .card-link {
-  flex: 1; text-align: center; background: rgba(56,189,248,0.16); color: #7dd3fc;
-  border: 1px solid rgba(56,189,248,0.35); padding: 8px; border-radius: 8px; font-weight: 800; font-size: 12.5px;
+  flex: 1; text-align: center; background: rgba(16,185,129,0.2); color: #6ee7b7;
+  border: 1px solid rgba(16,185,129,0.45); padding: 10px; border-radius: 8px;
+  font-weight: 800; font-size: 13px; cursor: pointer;
 }
-.card-link:hover { background: rgba(56,189,248,0.26); }
 .card-share {
   background: var(--surface2); color: #cbd5e1; border: 1px solid var(--border);
-  padding: 8px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+  padding: 10px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
 }
 .empty { text-align: center; padding: 36px 16px; color: var(--muted); background: var(--surface); border-radius: 14px; border: 1px dashed var(--border); }
 
-/* 管理人用：新規レポート追加ジェネレーター */
-details.admin-box {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: 14px; padding: 14px 16px;
+/* Tool view styles */
+.hero-tool {
+  background: linear-gradient(135deg, #064e3b 0%, #0f172a 65%, #1e1b4b 100%);
+  border: 1px solid rgba(16,185,129,0.35);
+  border-radius: 18px; padding: 20px; margin-bottom: 18px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.35);
 }
-details.admin-box summary {
-  font-size: 14px; font-weight: 800; cursor: pointer; color: #fcd34d;
-  list-style: none; display: flex; justify-content: space-between; align-items: center;
+.hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; }
+.b-green { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
+.b-amber { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
+.b-rose { background: rgba(244,63,94,0.18); color: #fda4af; border: 1px solid rgba(244,63,94,0.4); }
+.b-blue { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4); }
+
+.section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+.sec-title { font-size: 15.5px; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.sec-sub { font-size: 12px; font-weight: 500; color: var(--muted); }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.tab-btn {
+  background: var(--surface2); color: var(--muted); border: 1px solid var(--border);
+  padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
 }
-.gen-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 14px 0; }
-.field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
-.field input, .field select {
-  width: 100%; background: #0b1120; color: #fff; border: 1px solid var(--border);
-  border-radius: 8px; padding: 7px 10px; font-size: 12.5px;
-}
-.code-out {
+.tab-btn.active { background: var(--green-soft); color: #6ee7b7; border-color: var(--green); }
+.tab-btn.active-blue { background: rgba(56,189,248,0.16); color: #7dd3fc; border-color: var(--accent); }
+
+.cond-box { background: var(--surface2); border-radius: 12px; padding: 14px; border-left: 4px solid var(--green); }
+.cond-head { font-size: 15px; font-weight: 800; margin-bottom: 6px; color: #fff; }
+.cond-lead { font-size: 13.5px; color: #cbd5e1; margin-bottom: 12px; }
+.cond-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.cond-card { background: rgba(11,17,32,0.55); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; }
+.cond-card strong { display: block; color: #6ee7b7; margin-bottom: 4px; font-size: 13px; }
+.cond-card.warn strong { color: #fda4af; }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.kpi { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+.kpi-val { font-size: 22px; font-weight: 800; color: #fff; }
+.kpi-val.green { color: #34d399; }
+.kpi-val.amber { color: #fbbf24; }
+.kpi-val.blue { color: #38bdf8; }
+.kpi-note { font-size: 11.5px; color: #cbd5e1; margin-top: 2px; }
+
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.panel { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+.panel h3 { font-size: 13.5px; font-weight: 800; margin-bottom: 10px; color: #e2e8f0; }
+
+.bar-row { margin-bottom: 9px; }
+.bar-meta { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+.bar-track { height: 10px; background: #0f172a; border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; }
+
+.waku-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-top: 10px; }
+@media (max-width: 560px) { .waku-grid { grid-template-columns: repeat(4, 1fr); } }
+.waku-cell { border-radius: 10px; padding: 8px 4px; text-align: center; border: 1px solid var(--border); background: #0f172a; }
+.waku-num { display: inline-block; width: 24px; height: 24px; line-height: 24px; border-radius: 6px; font-weight: 800; font-size: 12px; margin-bottom: 4px; }
+.w1 { background:#ffffff; color:#111; }
+.w2 { background:#1f2937; color:#fff; border:1px solid #4b5563; }
+.w3 { background:#ef4444; color:#fff; }
+.w4 { background:#3b82f6; color:#fff; }
+.w5 { background:#eab308; color:#111; }
+.w6 { background:#22c55e; color:#fff; }
+.w7 { background:#f97316; color:#fff; }
+.w8 { background:#ec4899; color:#fff; }
+.waku-stat { font-size: 12px; font-weight: 800; }
+.waku-sub { font-size: 10.5px; color: var(--muted); }
+.waku-hot { border-color: var(--green); box-shadow: inset 0 0 0 1px rgba(16,185,129,0.45); background: rgba(16,185,129,0.12); }
+
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 600px; }
+th, td { padding: 8px; text-align: left; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-size: 11.5px; font-weight: 700; background: rgba(11,17,32,0.5); }
+.rank-1 { color: #fbbf24; font-weight: 800; }
+.rank-2 { color: #cbd5e1; font-weight: 800; }
+.rank-3 { color: #fdba74; font-weight: 800; }
+.pill { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+.pill-up { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+.pill-pop { background: rgba(244,63,94,0.2); color: #fda4af; }
+
+.compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.memo-box {
   background: #090e1a; border: 1px solid var(--border); border-radius: 10px;
   padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12px; white-space: pre-wrap; color: #a7f3d0; margin-top: 10px;
+  font-size: 12px; white-space: pre-wrap; color: #e2e8f0; max-height: 280px; overflow-y: auto;
 }
-.gen-btn {
-  background: #f59e0b; color: #1f1300; border: none; font-weight: 800;
-  padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 12.5px;
-}
+.copy-btn { background: var(--green); color: #022c22; border: none; font-weight: 800; font-size: 12.5px; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+
 .toast {
-  position: fixed; bottom: 20px; right: 20px; z-index: 100;
+  position: fixed; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); right: 16px; left: 16px;
+  max-width: 360px; margin: 0 auto; text-align: center; z-index: 100;
   background: #10b981; color: #022c22; font-weight: 800; font-size: 13px;
-  padding: 10px 16px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  padding: 11px 16px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
   opacity: 0; transform: translateY(10px); transition: .2s; pointer-events: none;
 }
 .toast.show { opacity: 1; transform: translateY(0); }
@@ -176,80 +266,170 @@ details.admin-box summary {
 </head>
 <body>
 
-<div class="container">
-  <div class="hero">
-    <div class="hero-top">
-      <div>
-        <h1>🏇 いろは競馬 トラックバイアス分析ポータル</h1>
-        <p>地方競馬（園田・大井・川崎・浦和・船橋・高知）＆ 中央競馬（中山・東京・京都・中京・阪神）の開催日別トラックバイアス分析ツールをひとまとめ。スマホからワンタップでチェックできます！</p>
+<!-- ===================== ポータル画面 ===================== -->
+<div id="portalView" class="view active">
+  <div class="container">
+    <div class="hero-portal">
+      <div class="hero-top">
+        <div>
+          <h1>🏇 いろは競馬 トラックバイアス分析ポータル</h1>
+          <p>地方競馬（園田・大井・川崎・浦和・船橋・高知）＆ 中央競馬（中山・東京・京都・中京・阪神）の開催日別トラックバイアス分析ツールをひとまとめ。スマホからワンタップで即開きます！</p>
+        </div>
+        <button type="button" class="discord-btn" onclick="copyPortalShare()">💬 ポータルURLをDiscord共有</button>
       </div>
-      <button class="discord-btn" onclick="copyPortalShare()">💬 ポータルURLをDiscord共有</button>
+    </div>
+
+    <div id="featuredBox"></div>
+
+    <div class="controls">
+      <div class="ctrl-row">
+        <div class="cat-tabs" id="catTabs">
+          <button type="button" class="cat-btn active" data-cat="all" onclick="setCat('all')">すべて</button>
+          <button type="button" class="cat-btn" data-cat="地方" onclick="setCat('地方')">🏟️ 地方競馬</button>
+          <button type="button" class="cat-btn" data-cat="中央" onclick="setCat('中央')">🏆 中央競馬</button>
+        </div>
+        <input class="search-input" id="searchInput" type="text" placeholder="🔍 会場・日付・馬場・特徴で検索..." oninput="renderList()">
+      </div>
+      <div class="venue-chips" id="venueChips"></div>
+    </div>
+
+    <div class="cards" id="cardGrid"></div>
+  </div>
+</div>
+
+<!-- ===================== 12/30 園田 分析ツール画面（同一ファイル内蔵） ===================== -->
+<div id="toolView_sonoda_20261230" class="view">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="back-btn" onclick="showPortal()">← 全会場ポータルへ戻る</button>
+      <button type="button" class="share-btn" onclick="copySonodaDiscord()">💬 Discord投稿文をコピー</button>
     </div>
   </div>
 
-  <!-- 最新レポート大きく表示 -->
-  <div id="featuredBox"></div>
-
-  <!-- 絞り込み＆検索 -->
-  <div class="controls">
-    <div class="ctrl-row">
-      <div class="cat-tabs" id="catTabs">
-        <button class="cat-btn active" data-cat="all" onclick="setCat('all')">すべて</button>
-        <button class="cat-btn" data-cat="地方" onclick="setCat('地方')">🏟️ 地方競馬</button>
-        <button class="cat-btn" data-cat="中央" onclick="setCat('中央')">🏆 中央競馬</button>
+  <div class="container">
+    <div class="hero-tool">
+      <div class="hero-badges">
+        <span class="badge b-green">☀️ 晴・ダート良（全12R実測）</span>
+        <span class="badge b-amber">🔥 4角3番手以内 12/12勝（100%）</span>
+        <span class="badge b-blue">📦 外枠(6〜8枠) 8勝・3着内52.8%</span>
+        <span class="badge b-rose">⚡ 後半は3角早め捲りが急増（9頭）</span>
       </div>
-      <input class="search-input" id="searchInput" type="text" placeholder="🔍 会場・日付・馬場・特徴で検索..." oninput="renderList()">
+      <h1>🏇 園田競馬 トラックバイアス分析ツール</h1>
+      <p class="hero-sub">2026年12月30日（水）全12レース（820m×2 / 1400m×8 / 1870m×1 / 2400m×1）のコーナー通過順・枠順・騎手・2日間推移を完全集計</p>
     </div>
-    <div class="venue-chips" id="venueChips"></div>
+
+    <div class="section">
+      <div class="sec-title">
+        <span>🧭 馬場コンディション別 攻略ナビ</span>
+        <span class="sec-sub">タップで12/30実測と12/31想定を切替</span>
+      </div>
+      <div class="tabs" id="condTabs">
+        <button type="button" class="tab-btn active" onclick="setCond('actual')">☀️ 12/30(水) 実測【晴・良】</button>
+        <button type="button" class="tab-btn" onclick="setCond('dry')">🌤️ 12/31(木) 想定【乾燥継続・良】</button>
+        <button type="button" class="tab-btn" onclick="setCond('rain')">☔ 12/31(木) 想定【雨悪化・稍〜重】</button>
+      </div>
+      <div id="condContent"></div>
+    </div>
+
+    <div class="section">
+      <div class="sec-title">
+        <span>📊 距離別 トラックバイアス実測ダッシュボード</span>
+        <span class="sec-sub">距離ボタンに下の数字・グラフ・一覧が連動</span>
+      </div>
+      <div class="tabs" id="distTabs">
+        <button type="button" class="tab-btn active-blue" data-dist="all" onclick="setDist('all')">全距離 (12R)</button>
+        <button type="button" class="tab-btn" data-dist="820" onclick="setDist('820')">820m (2R)</button>
+        <button type="button" class="tab-btn" data-dist="1400" onclick="setDist('1400')">1400m (8R)</button>
+        <button type="button" class="tab-btn" data-dist="1870" onclick="setDist('1870')">1870m (1R)</button>
+        <button type="button" class="tab-btn" data-dist="2400" onclick="setDist('2400')">2400m (1R)</button>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>🏁 4角通過順別 成績（1着 / 3着内）</h3>
+          <div id="c4Bars"></div>
+        </div>
+        <div class="panel">
+          <h3>📦 枠番区分 ＆ 1〜8枠 個別ヒート</h3>
+          <div id="wakuGroupBars"></div>
+          <div class="waku-grid" id="wakuHeat"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-title"><span>🔄 馬場トレンド推移（前半vs後半・2日間比較）＆ 好調騎手</span></div>
+      <div class="compare-grid">
+        <div class="panel">
+          <h3>🌅 前半(1〜6R) vs 🌇 後半(7〜12R)</h3>
+          <div style="font-size:12.5px;color:#cbd5e1;display:grid;gap:8px;">
+            <div><strong style="color:#6ee7b7;">・外枠占有率：</strong>前半 <strong>61.1%</strong>(11/18) → 後半 <strong>44.4%</strong>(8/18)<br><span style="color:var(--muted);font-size:11.5px;">※後半は内枠が16.7%→22.2%へ回復（8R/10R/12Rで1枠が2着）</span></div>
+            <div><strong style="color:#fbbf24;">・道中捲り(+3UP以上)：</strong>前半 <strong>5頭</strong> → 後半 <strong>9頭</strong>へ急増！<br><span style="color:var(--muted);font-size:11.5px;">※7R⑤(4→1)・10R⑥(12→1)・12R⑧(9→2)と後半は3角早め進出で勝ち切り連発</span></div>
+            <div><strong style="color:#38bdf8;">・4角3番手以内：</strong>前半 6/6勝・83.3% → 後半 6/6勝・77.8%<br><span style="color:var(--muted);font-size:11.5px;">※直線だけの一気追い込みは届かず「4角までに3番手以内」が絶対条件</span></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>📅 2日間バイアス比較（12/29 → 12/30）</h3>
+          <div style="font-size:12.5px;color:#cbd5e1;display:grid;gap:8px;">
+            <div><strong>・馬場状態：</strong>12/29 稍重 → 12/30 良（乾燥進行）</div>
+            <div><strong>・外枠(6〜8枠)：</strong>両日とも <strong>8/12勝(66.7%)・3着内19/36頭(52.8%)</strong>で完全一致！</div>
+            <div><strong>・内枠(1〜2枠)：</strong>2日間合計 <strong>0/24勝</strong>（勝ち切るには外か中枠）</div>
+            <div><strong>・4角3番手以内：</strong>12/29 11/12勝 → 12/30 <strong>12/12勝(100%)</strong>へさらに強化</div>
+            <div><strong>・1〜2人気勝率：</strong>12/30は <strong>12/12勝(100%)</strong>（1人気8勝・2人気4勝）</div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>🏇 12/30 好調騎手ランキング（3着内）</h3>
+          <div id="jockeyRank" style="font-size:12.5px;display:grid;gap:6px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-title">
+        <span>⚡ 3角早め進出・道中捲り好走馬リスト（初角→4角 +3以上UP）</span>
+        <span class="sec-sub" id="makuriCount"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>R</th><th>距離</th><th>着順</th><th>枠/番</th><th>馬名</th><th>人気(単勝)</th><th>通過順</th><th>押し上げ</th><th>上がり</th></tr></thead>
+          <tbody id="makuriBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-title">
+        <span>📋 対象レース結果・通過順一覧</span>
+        <span class="sec-sub" id="raceListCount"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>R</th><th>距離</th><th>1着（枠・人気・通過）</th><th>2着（枠・人気・通過）</th><th>3着（枠・人気・通過）</th></tr></thead>
+          <tbody id="raceBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-title">
+        <span>📌 12/31(木) チャット引き継ぎ用コピペメモ</span>
+        <button type="button" class="copy-btn" onclick="copyMemo()">📋 メモをコピー</button>
+      </div>
+      <div class="memo-box" id="handoverMemo"></div>
+    </div>
   </div>
-
-  <!-- レポート一覧 -->
-  <div class="cards" id="cardGrid"></div>
-
-  <!-- 管理人用：新規レポート追加ジェネレーター -->
-  <details class="admin-box">
-    <summary>
-      <span>🛠️ 管理人ツール：新しい開催日の追加コード作成（コピペで10秒更新）</span>
-      <span style="font-size:12px;color:var(--muted);">タップで開閉</span>
-    </summary>
-    <p style="font-size:12.5px;color:#cbd5e1;margin-top:8px;">
-      新しい分析HTML（例：<code>sonoda_bias_20261231.html</code>）をGitHubへアップしたら、下のフォームに入力して生成されたコードを <code>index.html</code> の <strong><code>const REPORTS = [</code> の先頭</strong>へ貼るだけで一覧に追加されます！
-    </p>
-    <div class="gen-grid">
-      <div class="field"><label>開催日（YYYY-MM-DD）</label><input id="gDate" value="2026-12-31"></div>
-      <div class="field"><label>曜日</label><input id="gDow" value="木"></div>
-      <div class="field"><label>区分</label>
-        <select id="gCat"><option value="地方">地方</option><option value="中央">中央</option></select>
-      </div>
-      <div class="field"><label>会場</label>
-        <select id="gVenue">
-          <option>園田</option><option>大井</option><option>川崎</option><option>浦和</option><option>船橋</option><option>高知</option>
-          <option>中山</option><option>東京</option><option>京都</option><option>中京</option><option>阪神</option>
-        </select>
-      </div>
-      <div class="field"><label>HTMLファイル名</label><input id="gFile" value="sonoda_bias_20261231.html"></div>
-      <div class="field"><label>天候・馬場</label><input id="gCond" value="晴・ダ良"></div>
-      <div class="field"><label>一言見出し</label><input id="gHeadline" value="外枠先行＆3角早め進出が優勢"></div>
-      <div class="field"><label>主要KPI①</label><input id="gKpi1" value="4角3番手以内 10/12勝"></div>
-      <div class="field"><label>主要KPI②</label><input id="gKpi2" value="外枠(6〜8枠) 7勝"></div>
-      <div class="field"><label>タグ（カンマ区切り）</label><input id="gTags" value="外枠有利,前残り,3角捲り"></div>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="gen-btn" onclick="generateEntry()">⚡ 追加コードを生成</button>
-      <button class="gen-btn" style="background:#10b981;color:#022c22;" onclick="copyGenerated()">📋 生成コードをコピー</button>
-    </div>
-    <div class="code-out" id="genOutput">ここに REPORTS 追記用のコードが出ます</div>
-  </details>
 </div>
 
 <div class="toast" id="toast">コピーしました！</div>
 
 <script>
-// =========================================================================
-// 📌 ここに追加するだけで全会場ポータルが自動更新されます（新しい日付を先頭に！）
-// =========================================================================
 const REPORTS = [
   {
+    id: "sonoda_20261230",
+    builtin: true,
     date: "2026-12-30",
     dow: "水",
     category: "地方",
@@ -265,73 +445,117 @@ const REPORTS = [
     kpi2Val: "8勝 / 52.8%",
     tags: ["外枠有利", "超前残り", "後半捲り急増", "1〜2人気全勝"]
   }
-
-  /* ====== 👇 次回追加のサンプル（コメントを外して書き換えるだけ！） ======
-  ,{
-    date: "2026-12-31",
-    dow: "木",
-    category: "地方",
-    venue: "大井",
-    file: "./oi_bias_20261231.html",
-    condition: "晴・ダ良",
-    races: 12,
-    headline: "外差し台頭＆4角外回し有利",
-    summary: "東京2歳優駿牝馬デー。後半から時計がかかり外差しが台頭。",
-    kpi1Label: "4角3番手以内",
-    kpi1Val: "7/12勝 (58.3%)",
-    kpi2Label: "外枠6〜8枠",
-    kpi2Val: "6勝 / 47.2%",
-    tags: ["外差し", "良馬場", "重賞デー"]
-  }
-  ====== */
 ];
 
-// 全対応会場リスト（順に表示）
 const ALL_VENUES = [
-  { name: "園田", cat: "地方" },
-  { name: "大井", cat: "地方" },
-  { name: "川崎", cat: "地方" },
-  { name: "浦和", cat: "地方" },
-  { name: "船橋", cat: "地方" },
-  { name: "高知", cat: "地方" },
-  { name: "中山", cat: "中央" },
-  { name: "東京", cat: "中央" },
-  { name: "京都", cat: "中央" },
-  { name: "中京", cat: "中央" },
-  { name: "阪神", cat: "中央" }
+  { name: "園田", cat: "地方" }, { name: "大井", cat: "地方" }, { name: "川崎", cat: "地方" },
+  { name: "浦和", cat: "地方" }, { name: "船橋", cat: "地方" }, { name: "高知", cat: "地方" },
+  { name: "中山", cat: "中央" }, { name: "東京", cat: "中央" }, { name: "京都", cat: "中央" },
+  { name: "中京", cat: "中央" }, { name: "阪神", cat: "中央" }
 ];
+
+const RACES = [{"r": 1, "name": "2歳未勝利", "dist": 1400, "hc": 10, "half": "前半", "top3": [{"rank": 1, "num": 8, "waku": 7, "name": "ジェルメーヌ", "pop": 2, "odds": 2.1, "pass": [2, 2, 1, 1], "agari": 41.3, "jk": "永井孝典", "st": "田村彰啓", "time": "1:34.4"}, {"rank": 2, "num": 6, "waku": 6, "name": "カマンチャカ", "pop": 1, "odds": 1.8, "pass": [4, 3, 1, 1], "agari": 41.8, "jk": "廣瀬航", "st": "尾林幸二", "time": "1:35.0"}, {"rank": 3, "num": 9, "waku": 7, "name": "ララララブソング", "pop": 7, "odds": 87.8, "pass": [10, 10, 5, 5], "agari": 41.2, "jk": "高橋洸佑", "st": "西村守幸", "time": "1:35.7"}]}, {"r": 2, "name": "2歳初出走", "dist": 820, "hc": 5, "half": "前半", "top3": [{"rank": 1, "num": 5, "waku": 5, "name": "エムティロンダ", "pop": 1, "odds": 1.5, "pass": [1, 2], "agari": 36.7, "jk": "杉浦健太", "st": "田中一巧", "time": "0:51.1"}, {"rank": 2, "num": 1, "waku": 1, "name": "ボゴス", "pop": 2, "odds": 3.8, "pass": [3, 3], "agari": 36.1, "jk": "山本咲希到", "st": "橋本忠明", "time": "0:51.1"}, {"rank": 3, "num": 4, "waku": 4, "name": "モールトンスピード", "pop": 3, "odds": 4.4, "pass": [1, 1], "agari": 36.9, "jk": "佐々木世麗", "st": "長倉功", "time": "0:51.2"}]}, {"r": 3, "name": "C3三", "dist": 1400, "hc": 8, "half": "前半", "top3": [{"rank": 1, "num": 7, "waku": 7, "name": "ピーチクパーチク", "pop": 1, "odds": 1.2, "pass": [1, 1, 1, 1], "agari": 40.7, "jk": "吉村智洋", "st": "南弘樹", "time": "1:36.4"}, {"rank": 2, "num": 2, "waku": 2, "name": "ヨシノマロンチャン", "pop": 2, "odds": 7.1, "pass": [3, 3, 3, 3], "agari": 41.3, "jk": "廣瀬航", "st": "高本友芳", "time": "1:37.4"}, {"rank": 3, "num": 6, "waku": 6, "name": "ハイグッドシャイン", "pop": 3, "odds": 11.3, "pass": [3, 3, 3, 4], "agari": 41.6, "jk": "板野央", "st": "西川進也", "time": "1:37.8"}]}, {"r": 4, "name": "アトラス賞 C3二", "dist": 1400, "hc": 9, "half": "前半", "top3": [{"rank": 1, "num": 4, "waku": 4, "name": "イービジョンエイト", "pop": 2, "odds": 3.2, "pass": [2, 2, 1, 1], "agari": 40.2, "jk": "笹田知宏", "st": "栗林徹治", "time": "1:35.8"}, {"rank": 2, "num": 7, "waku": 7, "name": "ロッカバラード", "pop": 4, "odds": 17.5, "pass": [8, 8, 4, 3], "agari": 40.1, "jk": "佐々木世麗", "st": "稻田彰宏", "time": "1:36.3"}, {"rank": 3, "num": 6, "waku": 6, "name": "キョウワグロリア", "pop": 8, "odds": 40.9, "pass": [1, 1, 1, 1], "agari": 41.1, "jk": "高橋洸佑", "st": "小村正也", "time": "1:36.6"}]}, {"r": 5, "name": "アルキオネ賞 C2三", "dist": 1400, "hc": 10, "half": "前半", "top3": [{"rank": 1, "num": 10, "waku": 8, "name": "ヴィヴラガレット", "pop": 1, "odds": 1.9, "pass": [2, 2, 1, 1], "agari": 40.6, "jk": "小牧太", "st": "玉垣光章", "time": "1:34.1"}, {"rank": 2, "num": 7, "waku": 7, "name": "アロンジカフェ", "pop": 4, "odds": 10.4, "pass": [4, 3, 3, 3], "agari": 40.5, "jk": "田野豊三", "st": "高本友芳", "time": "1:34.2"}, {"rank": 3, "num": 8, "waku": 7, "name": "チャンピオンセーラ", "pop": 2, "odds": 3.7, "pass": [9, 9, 5, 5], "agari": 39.7, "jk": "山本咲希到", "st": "徳本慶一", "time": "1:34.2"}]}, {"r": 6, "name": "C3一", "dist": 1400, "hc": 9, "half": "前半", "top3": [{"rank": 1, "num": 7, "waku": 7, "name": "ブチエーコウネ", "pop": 1, "odds": 1.9, "pass": [1, 1, 1, 1], "agari": 41.6, "jk": "小谷哲平", "st": "木村健", "time": "1:33.6"}, {"rank": 2, "num": 4, "waku": 4, "name": "メイショウサトユキ", "pop": 2, "odds": 2.3, "pass": [1, 1, 1, 1], "agari": 41.7, "jk": "小牧太", "st": "森沢友貴", "time": "1:33.7"}, {"rank": 3, "num": 2, "waku": 2, "name": "ナリタボニー", "pop": 3, "odds": 7.6, "pass": [7, 6, 4, 3], "agari": 41.3, "jk": "南部楓馬", "st": "坂本和也", "time": "1:33.9"}]}, {"r": 7, "name": "C2二", "dist": 1400, "hc": 10, "half": "後半", "top3": [{"rank": 1, "num": 5, "waku": 5, "name": "キャルキュラス", "pop": 1, "odds": 1.9, "pass": [4, 3, 3, 1], "agari": 40.8, "jk": "下原理", "st": "柏原誠路", "time": "1:32.7"}, {"rank": 2, "num": 4, "waku": 4, "name": "エポエポサン", "pop": 2, "odds": 3.3, "pass": [6, 6, 4, 3], "agari": 40.6, "jk": "吉村智洋", "st": "吉見真幸", "time": "1:32.8"}, {"rank": 3, "num": 3, "waku": 3, "name": "ペイシャサウス", "pop": 3, "odds": 6.5, "pass": [10, 10, 10, 5], "agari": 39.2, "jk": "小牧太", "st": "北野真弘", "time": "1:32.9"}]}, {"r": 8, "name": "C2一", "dist": 1400, "hc": 10, "half": "後半", "top3": [{"rank": 1, "num": 9, "waku": 8, "name": "ベストマリア", "pop": 1, "odds": 2.3, "pass": [1, 1, 1, 1], "agari": 41.1, "jk": "山本咲希到", "st": "橋本忠明", "time": "1:32.3"}, {"rank": 2, "num": 1, "waku": 1, "name": "タガノミトゥンドゥ", "pop": 5, "odds": 15.4, "pass": [8, 8, 7, 4], "agari": 39.7, "jk": "笹田知宏", "st": "木村健", "time": "1:32.6"}, {"rank": 3, "num": 10, "waku": 8, "name": "テイケイモハラ", "pop": 3, "odds": 5.7, "pass": [5, 4, 4, 3], "agari": 40.7, "jk": "新庄海誠", "st": "山口浩幸", "time": "1:32.9"}]}, {"r": 9, "name": "C1", "dist": 820, "hc": 11, "half": "後半", "top3": [{"rank": 1, "num": 8, "waku": 6, "name": "オレンジキャンパス", "pop": 1, "odds": 1.3, "pass": [1, 1], "agari": 36.0, "jk": "笹田知宏", "st": "飯田良弘", "time": "0:50.1"}, {"rank": 2, "num": 3, "waku": 3, "name": "カワキタボーダレス", "pop": 2, "odds": 4.1, "pass": [7, 4], "agari": 36.5, "jk": "吉村智洋", "st": "永島太郎", "time": "0:50.8"}, {"rank": 3, "num": 12, "waku": 8, "name": "ヒシカリナン", "pop": 9, "odds": 61.2, "pass": [5, 4], "agari": 36.4, "jk": "土方颯太", "st": "永島太郎", "time": "0:50.8"}]}, {"r": 10, "name": "糸井嘉男☆来場記念 C2", "dist": 1870, "hc": 12, "half": "後半", "top3": [{"rank": 1, "num": 6, "waku": 5, "name": "グリューンヴァルト", "pop": 2, "odds": 4.4, "pass": [12, 12, 1, 1], "agari": 39.7, "jk": "吉村智洋", "st": "平松徳彦", "time": "2:07.2"}, {"rank": 2, "num": 1, "waku": 1, "name": "シャインフリーリー", "pop": 4, "odds": 9.7, "pass": [9, 9, 1, 1], "agari": 40.3, "jk": "新庄海誠", "st": "栗林徹治", "time": "2:07.5"}, {"rank": 3, "num": 11, "waku": 8, "name": "グリーンゴー", "pop": 1, "odds": 1.7, "pass": [5, 6, 1, 3], "agari": 41.5, "jk": "小牧太", "st": "田中一巧", "time": "2:08.4"}]}, {"r": 11, "name": "有馬温泉記念 AB", "dist": 2400, "hc": 12, "half": "後半", "top3": [{"rank": 1, "num": 9, "waku": 7, "name": "ユメノホノオ", "pop": 1, "odds": 1.6, "pass": [3, 3, 3, 2], "agari": 37.9, "jk": "石川倭", "st": "田中守", "time": "2:46.7"}, {"rank": 2, "num": 2, "waku": 2, "name": "スイッチブレード", "pop": 6, "odds": 18.0, "pass": [1, 1, 1, 1], "agari": 38.4, "jk": "大畑慧悟", "st": "川西毅", "time": "2:46.8"}, {"rank": 3, "num": 12, "waku": 8, "name": "クーアフュルスト", "pop": 2, "odds": 5.8, "pass": [5, 5, 3, 2], "agari": 38.4, "jk": "吉村智洋", "st": "加藤和義", "time": "2:47.2"}]}, {"r": 12, "name": "オッズパーク2026杯 C1", "dist": 1400, "hc": 12, "half": "後半", "top3": [{"rank": 1, "num": 8, "waku": 6, "name": "クロワール", "pop": 2, "odds": 3.9, "pass": [9, 9, 5, 2], "agari": 39.2, "jk": "山本咲希到", "st": "松浦聡志", "time": "1:31.2"}, {"rank": 2, "num": 1, "waku": 1, "name": "ピコランド", "pop": 3, "odds": 4.6, "pass": [1, 1, 1, 1], "agari": 40.5, "jk": "吉村智洋", "st": "長倉功", "time": "1:31.6"}, {"rank": 3, "num": 3, "waku": 3, "name": "クレイズシネマ", "pop": 1, "odds": 2.4, "pass": [1, 2, 2, 2], "agari": 40.3, "jk": "小牧太", "st": "田中範雄", "time": "1:31.6"}]}];
+
+const CONDITIONS = {
+  actual: {
+    head: "☀️ 12/30(水) 実測バイアス【晴・ダート良】",
+    lead: "2日連続で『外枠(6〜8枠)＋4角3番手以内』が圧倒的！1着は12/12頭すべて4角3番手以内＆1〜2人気が全勝。内枠(1〜2枠)は2日間で0勝だが、後半は3角からの早め捲りと内枠の2着残り（8R/10R/12R）が増加。",
+    cards: [
+      { title: "🎯 820m（2R実測）", text: "逃げ・先行＋中〜外枠中心。9Rは6枠逃げ切り(0:50.1)→3枠・8枠9人気3着。内1枠は5頭立ての2Rのみ2着。" },
+      { title: "🎯 1400m（8R実測）", text: "勝ち馬8/8頭が4角3番手以内（うち7頭が4角1番手）！外枠(6〜8枠)が6勝・3着内58.3%。後半は12R⑧(9→2)など早め捲りも決まる。" },
+      { title: "🎯 1870m・2400m（2R実測）", text: "10R(1870m)は12番手から3角先頭へ捲った5枠⑥が快勝＆1枠①も9→1捲りで2着。2400mは好位早め進出の7枠⑨・8枠⑫と逃げ粘りの2枠②。" },
+      { title: "⚠️ 危険パターン", text: "内1〜2枠の差し追い込み（2日間0勝）と、4角6番手以下から直線だけで届かせようとする馬（1着0頭）。", warn: true }
+    ]
+  },
+  dry: {
+    head: "🌤️ 12/31(木) 想定【乾燥継続・ダート良】※メイン想定",
+    lead: "開催最終日（3日目）で砂の乾燥がさらに進行。園田特有の『外砂が軽く内砂が深い』傾向がピークに達しやすく、外枠スムーズ先行と3角から外を捲り上げる機動力馬が引き続き最有力。",
+    cards: [
+      { title: "🔥 820m / 1230m 狙い目", text: "外枠(6〜8枠)の初速ダッシュ馬が軸。1230m下級戦は外先行、上級戦はハイペースなら3角で外へ持ち出せる差し馬をヒモ穴に。" },
+      { title: "🔥 1400m 狙い目", text: "4角3番手以内で回れる外〜中枠先行馬＋向正面〜3角で一気に押し上げられる捲り馬。1〜2人気が堅実なので3頭目の穴は『外枠・早め進出』から。" },
+      { title: "🔥 1700m / 1870m 狙い目", text: "通常の『内有利』セオリーに固執せず、3角先頭〜2番手に立てる機動力型（外枠含む）と、インで脚を溜めて3角押し上げられる馬を重視。" },
+      { title: "⚠️ 12/31 警戒ポイント", text: "最終日は人気先行馬の消耗戦・前崩れも一部で発生しやすい。前半1〜4Rの時計と内枠の伸び具合を必ずチェック！", warn: true }
+    ]
+  },
+  rain: {
+    head: "☔ 12/31(木) 想定【雨悪化・稍重〜重】",
+    lead: "水分を含んで脚抜きが良くなると時計が速くなり、インの砂の重さが軽減。12/29(稍重)と同様に『4角3番手以内』の前残り度合いがさらに強まり、後ろからの捲りは届きにくくなる。",
+    cards: [
+      { title: "💧 スピード逃げ・番手最優先", text: "時計勝負になるため持ち時計上位の逃げ・番手馬がそのまま押し切るケースが急増。前半のスピード指数・前走先行力を重視。" },
+      { title: "💧 内枠先行の評価を引き上げ", text: "良馬場では苦しかった1〜2枠でも、ハナ・番手を取れるスピード馬ならラチ沿い最短距離で粘り込みが狙える。" },
+      { title: "💧 捲り差しは割引", text: "12/30後半のように後方から3角で捲り切る展開はペースが速くなると脚を使わされ失速しやすい。道中5番手以内が目安。" },
+      { title: "⚠️ 危険パターン", text: "時計のかかる良馬場向きのズブいスタミナ型・後方待機馬は時計対応できず着外リスク大。", warn: true }
+    ]
+  }
+};
+
+const HANDOVER_TEXT = `【2026/12/30(水) 園田競馬トラックバイアス要約｜晴・ダ良】
+※12/31(木)園田最終日予想の馬場前提として引き継ぎ
+
+■ 全体結論：2日連続の「外枠(6〜8枠)＋4角3番手以内」超前残り＆後半は3角早め捲り急増！
+・外枠(6〜8枠)：1着 8/12勝(66.7%)／3着内 19/36頭(52.8%) ※12/29と完全同数！内枠(1〜2枠)は2日間0/24勝
+・4角3番手以内：1着 12/12勝(100.0%)／3着内 29/36頭(80.6%) ※4角1番手が9勝(75.0%)
+・前半→後半の変化：前半は外枠3着内61.1%と極端な外有利→後半は外枠44.4%に緩和し内1枠の2着残り(8R/10R/12R)＆道中捲り(+3UP以上：前半5頭→後半9頭)が急増
+・人気＆騎手：1〜2人気が12/12全勝（1人気8勝・2人気4勝）／1〜4人気3着内86.1%(31/36)
+・好調騎手：吉村智洋(2-3-1)・小牧太(1-1-3)・山本咲希到(2-1-1)・笹田知宏(2-1-0)
+
+■ 距離別バイアス＆12/31狙い目
+・820m：中〜外枠の先行・押し上げ馬中心。9Rは6枠逃げ切り＆8枠9人気3着。
+・1400m：勝ち馬8/8頭が4角3番手以内(うち7頭が4角1番手)＆外枠6勝(3着内58.3%)。後半は3角からの早め捲り(12R⑧ 9→2着など)も決まる。
+・1870m/2400m：3角までに先頭〜3番手へ押し上げられる機動力必須（10R⑥ 12→1捲りV、① 9→1捲り2着）。`;
 
 let currentCat = "all";
 let currentVenue = "all";
+let currentDist = "all";
 
+/* ===== 画面切り替え（ページ遷移ゼロで確実に開く！） ===== */
+function openReport(id) {
+  const rep = REPORTS.find(r => r.id === id);
+  if (!rep) return;
+  if (rep.builtin) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    const el = document.getElementById('toolView_' + id);
+    if (el) {
+      el.classList.add('active');
+      window.scrollTo(0, 0);
+      try { history.replaceState(null, '', '#' + id); } catch(e) {}
+    }
+  } else {
+    window.location.href = rep.file;
+  }
+}
+
+function showPortal() {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('portalView').classList.add('active');
+  window.scrollTo(0, 0);
+  try { history.replaceState(null, '', location.pathname + location.search); } catch(e) {}
+}
+
+/* ===== ポータル描画 ===== */
 function setCat(cat) {
   currentCat = cat;
   currentVenue = "all";
-  document.querySelectorAll('#catTabs .cat-btn').forEach(b => {
-    b.classList.toggle('active', b.dataset.cat === cat);
-  });
+  document.querySelectorAll('#catTabs .cat-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
   renderVenueChips();
   renderList();
 }
-
 function setVenue(v) {
   currentVenue = currentVenue === v ? "all" : v;
   renderVenueChips();
   renderList();
 }
-
 function renderVenueChips() {
   const venues = currentCat === "all" ? ALL_VENUES : ALL_VENUES.filter(v => v.cat === currentCat);
   const counts = {};
   REPORTS.forEach(r => counts[r.venue] = (counts[r.venue] || 0) + 1);
-  let html = `<button class="v-chip ${currentVenue==='all'?'active':''}" onclick="setVenue('all')">全会場 <span class="v-cnt">${REPORTS.filter(r => currentCat==='all'||r.category===currentCat).length}</span></button>`;
+  let html = `<button type="button" class="v-chip ${currentVenue==='all'?'active':''}" onclick="setVenue('all')">全会場 <span class="v-cnt">${REPORTS.filter(r => currentCat==='all'||r.category===currentCat).length}</span></button>`;
   venues.forEach(v => {
     const c = counts[v.name] || 0;
-    html += `<button class="v-chip ${currentVenue===v.name?'active':''}" onclick="setVenue('${v.name}')">${v.name} <span class="v-cnt">${c}</span></button>`;
+    html += `<button type="button" class="v-chip ${currentVenue===v.name?'active':''}" onclick="setVenue('${v.name}')">${v.name} <span class="v-cnt">${c}</span></button>`;
   });
   document.getElementById('venueChips').innerHTML = html;
 }
-
 function renderFeatured() {
   if (!REPORTS.length) return;
   const latest = [...REPORTS].sort((a,b) => b.date.localeCompare(a.date))[0];
@@ -344,12 +568,11 @@ function renderFeatured() {
           <div class="feat-title">${latest.headline}</div>
           <div class="feat-desc">${latest.summary}</div>
         </div>
-        <a class="open-btn" href="${latest.file}">📊 分析ツールを開く →</a>
+        <button type="button" class="open-btn" onclick="openReport('${latest.id}')">📊 分析ツールを開く →</button>
       </div>
     </div>
   `;
 }
-
 function renderList() {
   const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
   const filtered = [...REPORTS]
@@ -366,10 +589,9 @@ function renderList() {
 
   const grid = document.getElementById('cardGrid');
   if (!filtered.length) {
-    grid.innerHTML = `<div class="empty" style="grid-column:1/-1;">該当するレポートがまだ登録されていません。<br><span style="font-size:12px;">下の「管理人ツール」から新しい開催日HTMLを追加できます！</span></div>`;
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1;">該当するレポートがまだ登録されていません。</div>`;
     return;
   }
-
   grid.innerHTML = filtered.map((r, i) => `
     <div class="card">
       <div class="card-head">
@@ -387,77 +609,160 @@ function renderList() {
       </div>
       <div class="tags">${r.tags.map(t => `<span class="tag">#${t}</span>`).join('')}</div>
       <div class="card-foot">
-        <a class="card-link" href="${r.file}">📊 ツールを開く</a>
-        <button class="card-share" onclick="copyReportShare(${i})">💬 共有</button>
+        <button type="button" class="card-link" onclick="openReport('${r.id}')">📊 ツールを開く</button>
+        <button type="button" class="card-share" onclick="copyReportShare(${i})">💬 共有</button>
       </div>
     </div>
   `).join('');
   window._lastFiltered = filtered;
 }
 
+/* ===== 園田ツール描画 ===== */
+function setCond(key) {
+  document.querySelectorAll('#condTabs .tab-btn').forEach((b, i) => b.classList.toggle('active', ['actual','dry','rain'][i] === key));
+  const c = CONDITIONS[key];
+  document.getElementById('condContent').innerHTML = `
+    <div class="cond-box">
+      <div class="cond-head">${c.head}</div>
+      <div class="cond-lead">${c.lead}</div>
+      <div class="cond-grid">${c.cards.map(cd => `<div class="cond-card ${cd.warn ? 'warn' : ''}"><strong>${cd.title}</strong>${cd.text}</div>`).join('')}</div>
+    </div>
+  `;
+}
+function setDist(dist) {
+  currentDist = dist;
+  document.querySelectorAll('#distTabs .tab-btn').forEach(b => b.classList.toggle('active-blue', b.dataset.dist === dist));
+  renderDashboard();
+}
+function renderDashboard() {
+  const subset = currentDist === 'all' ? RACES : RACES.filter(r => String(r.dist) === currentDist);
+  const n = subset.length, totalT3 = n * 3;
+  let c4le3Win = 0, c4le3T3 = 0, outerWin = 0, outerT3 = 0, pop4T3 = 0, pop12Win = 0;
+  const c4Stat = { "1番手(逃げ)":{w:0,t:0,color:"#10b981"}, "2〜3番手(先行)":{w:0,t:0,color:"#38bdf8"}, "4〜6番手(中団)":{w:0,t:0,color:"#f59e0b"}, "7番手以下(後方)":{w:0,t:0,color:"#f43f5e"} };
+  const wgStat = { "内枠 (1〜2枠)":{w:0,t:0,color:"#94a3b8"}, "中枠 (3〜5枠)":{w:0,t:0,color:"#38bdf8"}, "外枠 (6〜8枠)":{w:0,t:0,color:"#10b981"} };
+  const wakuStat = {}; for (let i=1;i<=8;i++) wakuStat[i] = {w:0,t:0};
+  const makuri = [];
+
+  subset.forEach(race => {
+    race.top3.forEach(h => {
+      const c1 = h.pass[0], c4 = h.pass[h.pass.length - 1];
+      const c4k = c4 === 1 ? "1番手(逃げ)" : c4 <= 3 ? "2〜3番手(先行)" : c4 <= 6 ? "4〜6番手(中団)" : "7番手以下(後方)";
+      const wgk = h.waku <= 2 ? "内枠 (1〜2枠)" : h.waku <= 5 ? "中枠 (3〜5枠)" : "外枠 (6〜8枠)";
+      c4Stat[c4k].t++; wgStat[wgk].t++; wakuStat[h.waku].t++;
+      if (c4 <= 3) c4le3T3++; if (h.waku >= 6) outerT3++; if (h.pop <= 4) pop4T3++;
+      if (h.rank === 1) {
+        c4Stat[c4k].w++; wgStat[wgk].w++; wakuStat[h.waku].w++;
+        if (c4 <= 3) c4le3Win++; if (h.waku >= 6) outerWin++; if (h.pop <= 2) pop12Win++;
+      }
+      if (c1 - c4 >= 3) makuri.push({ r: race.r, dist: race.dist, ...h, diff: c1 - c4 });
+    });
+  });
+
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi"><div class="kpi-label">4角3番手以内（1着）</div><div class="kpi-val green">${(c4le3Win/n*100).toFixed(1)}%</div><div class="kpi-note">${c4le3Win}/${n}勝 ｜ 複 ${c4le3T3}/${totalT3}頭</div></div>
+    <div class="kpi"><div class="kpi-label">外枠 6〜8枠（1着）</div><div class="kpi-val blue">${(outerWin/n*100).toFixed(1)}%</div><div class="kpi-note">${outerWin}/${n}勝 ｜ 複 ${outerT3}/${totalT3}頭</div></div>
+    <div class="kpi"><div class="kpi-label">1〜2人気 勝率</div><div class="kpi-val amber">${(pop12Win/n*100).toFixed(1)}%</div><div class="kpi-note">${pop12Win}/${n}勝 ｜ 1〜4人複 ${pop4T3}/${totalT3}</div></div>
+    <div class="kpi"><div class="kpi-label">道中捲り好走(+3UP)</div><div class="kpi-val">${makuri.length}頭</div><div class="kpi-note">対象 ${n}R中</div></div>
+  `;
+  document.getElementById('c4Bars').innerHTML = Object.entries(c4Stat).map(([k,v]) => {
+    const pct = totalT3 ? (v.t/totalT3*100).toFixed(1) : "0.0";
+    return `<div class="bar-row"><div class="bar-meta"><span>${k}</span><span><strong>${v.w}勝</strong> / 複${v.t}頭 (${pct}%)</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${v.color}"></div></div></div>`;
+  }).join('');
+  document.getElementById('wakuGroupBars').innerHTML = Object.entries(wgStat).map(([k,v]) => {
+    const pct = totalT3 ? (v.t/totalT3*100).toFixed(1) : "0.0";
+    return `<div class="bar-row"><div class="bar-meta"><span>${k}</span><span><strong>${v.w}勝</strong> / 複${v.t}頭 (${pct}%)</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${v.color}"></div></div></div>`;
+  }).join('');
+  const maxW = Math.max(...Object.values(wakuStat).map(x => x.t), 1);
+  document.getElementById('wakuHeat').innerHTML = Object.entries(wakuStat).map(([w,v]) => `
+    <div class="waku-cell ${v.t >= maxW && v.t >= 2 ? 'waku-hot' : ''}"><div class="waku-num w${w}">${w}</div><div class="waku-stat">${v.w}勝</div><div class="waku-sub">複 ${v.t}頭</div></div>
+  `).join('');
+
+  document.getElementById('makuriCount').textContent = `${makuri.length}頭該当`;
+  document.getElementById('makuriBody').innerHTML = makuri.length ? makuri.map(m => `
+    <tr><td><strong>${m.r}R</strong></td><td>${m.dist}m</td><td class="rank-${m.rank}">${m.rank}着</td><td><span class="waku-num w${m.waku}" style="width:20px;height:20px;line-height:20px;font-size:11px;margin:0 4px 0 0;">${m.waku}</span>${m.num}番</td><td><strong>${m.name}</strong></td><td>${m.pop}人 <span style="color:var(--muted)">(${m.odds})</span> ${m.pop>=5?'<span class="pill pill-pop">穴</span>':''}</td><td>${m.pass.join('-')}</td><td><span class="pill pill-up">+${m.diff}UP</span></td><td>${m.agari.toFixed(1)}</td></tr>
+  `).join('') : `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:16px;">該当なし</td></tr>`;
+
+  document.getElementById('raceListCount').textContent = `全${n}レース表示`;
+  document.getElementById('raceBody').innerHTML = subset.map(r => {
+    const fmt = h => `<span class="waku-num w${h.waku}" style="width:18px;height:18px;line-height:18px;font-size:10px;margin:0 4px 0 0;">${h.waku}</span><strong>${h.num}${h.name}</strong><br><span style="color:var(--muted);font-size:11px;">${h.pop}人(${h.odds})｜${h.pass.join('-')}｜${h.jk}</span>`;
+    return `<tr><td><strong>${r.r}R</strong><br><span style="color:var(--muted);font-size:11px;">${r.name}</span></td><td>${r.dist}m<br><span style="color:var(--muted);font-size:11px;">${r.hc}頭</span></td><td>${fmt(r.top3[0])}</td><td>${fmt(r.top3[1])}</td><td>${fmt(r.top3[2])}</td></tr>`;
+  }).join('');
+}
+function renderJockeys() {
+  const map = {};
+  RACES.forEach(r => r.top3.forEach(h => { if (!map[h.jk]) map[h.jk] = [0,0,0]; map[h.jk][h.rank-1]++; }));
+  const sorted = Object.entries(map).sort((a,b) => (b[1][0]+b[1][1]+b[1][2]) - (a[1][0]+a[1][1]+a[1][2]) || b[1][0]-a[1][0]).slice(0,6);
+  document.getElementById('jockeyRank').innerHTML = sorted.map(([jk, arr], idx) => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px dashed var(--border);">
+      <span><strong>${idx+1}. ${jk}</strong></span><span><strong style="color:#6ee7b7;">${arr[0]}-${arr[1]}-${arr[2]}</strong> <span style="color:var(--muted);font-size:11.5px;">(計${arr[0]+arr[1]+arr[2]}頭)</span></span>
+    </div>
+  `).join('');
+}
+
+/* ===== コピー＆共有 ===== */
+function copyText(text, toastMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(toastMsg)).catch(() => fallbackCopy(text, toastMsg));
+  } else { fallbackCopy(text, toastMsg); }
+}
+function fallbackCopy(text, toastMsg) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); showToast(toastMsg); } catch(e) { showToast('コピーに失敗しました'); }
+  document.body.removeChild(ta);
+}
 function showToast(msg) {
   const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
+  t.textContent = msg; t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 2200);
 }
-
-function getBaseUrl() {
-  if (!location.href.startsWith('http')) return 'https://（ここに公開URL）/';
-  return location.href.replace(/index\.html.*$/, '').replace(/\?.*$/, '');
+function getPortalUrl() {
+  return location.href.startsWith('http') ? location.href.split('#')[0] : 'https://xiaoyemuzhihong37-boop.github.io/keiba/';
 }
-
 function copyPortalShare() {
-  const url = location.href.startsWith('http') ? location.href : 'https://（ここにポータル公開URL）';
   const msg = `🏇 **いろは競馬 トラックバイアス分析ポータル（全会場アーカイブ）**
 園田・大井・川崎・浦和・船橋・高知・中央競馬の開催日別バイアスを一覧でチェックできます👇
-${url}`;
-  navigator.clipboard.writeText(msg).then(() => showToast('ポータル共有文をコピーしました！'));
+${getPortalUrl()}`;
+  copyText(msg, 'ポータル共有文をコピーしました！');
 }
-
+function copySonodaDiscord() {
+  const msg = `🏇 **12/30(水) 園田競馬 トラックバイアス分析ツール（晴・ダート良）**
+・**4角3番手以内 12/12勝（100%）**／外枠(6〜8枠) 8勝と2日連続で超前残り＆外有利！
+・後半は**3角早め捲り（9頭）**が急増＆内枠の2着復活トレンドあり
+・距離別データ＆12/31(木)の乾燥継続／雨想定の切替はこちらから👇
+${getPortalUrl()}#sonoda_20261230`;
+  copyText(msg, '園田のDiscord投稿文をコピーしました！');
+}
 function copyReportShare(idx) {
   const r = window._lastFiltered[idx];
-  const fileClean = r.file.replace(/^\.\//, '');
-  const url = getBaseUrl() + fileClean;
+  const url = r.builtin ? `${getPortalUrl()}#${r.id}` : getPortalUrl() + r.file.replace(/^\.\//, '');
   const msg = `🏇 **${r.date}(${r.dow}) ${r.venue}競馬 トラックバイアス分析（${r.condition}）**
 ・${r.headline}
 ・${r.kpi1Label}：${r.kpi1Val} ／ ${r.kpi2Label}：${r.kpi2Val}
 分析ツールはこちらから👇
 ${url}`;
-  navigator.clipboard.writeText(msg).then(() => showToast(`${r.venue}のDiscord投稿文をコピーしました！`));
+  copyText(msg, `${r.venue}のDiscord投稿文をコピーしました！`);
 }
+function copyMemo() { copyText(HANDOVER_TEXT, '12/31引き継ぎメモをコピーしました！'); }
 
-function generateEntry() {
-  const tags = document.getElementById('gTags').value.split(',').map(s => s.trim()).filter(Boolean);
-  const fileVal = document.getElementById('gFile').value.trim();
-  const obj = {
-    date: document.getElementById('gDate').value.trim(),
-    dow: document.getElementById('gDow').value.trim(),
-    category: document.getElementById('gCat').value,
-    venue: document.getElementById('gVenue').value,
-    file: fileVal.startsWith('./') ? fileVal : './' + fileVal,
-    condition: document.getElementById('gCond').value.trim(),
-    races: 12,
-    headline: document.getElementById('gHeadline').value.trim(),
-    summary: "ここに当日の特徴まとめを1〜2行で記載",
-    kpi1Label: "注目指標①",
-    kpi1Val: document.getElementById('gKpi1').value.trim(),
-    kpi2Label: "注目指標②",
-    kpi2Val: document.getElementById('gKpi2').value.trim(),
-    tags: tags
-  };
-  document.getElementById('genOutput').textContent = JSON.stringify(obj, null, 2) + ",";
-}
-
-function copyGenerated() {
-  const txt = document.getElementById('genOutput').textContent;
-  navigator.clipboard.writeText(txt).then(() => showToast('追記用コードをコピーしました！'));
-}
-
+/* ===== 初期化＆ハッシュ直リンク対応 ===== */
+document.getElementById('handoverMemo').textContent = HANDOVER_TEXT;
 renderFeatured();
 renderVenueChips();
 renderList();
-generateEntry();
+setCond('actual');
+renderDashboard();
+renderJockeys();
+
+function handleHash() {
+  const h = (location.hash || '').replace(/^#/, '');
+  if (h && document.getElementById('toolView_' + h)) {
+    openReport(h);
+  }
+}
+window.addEventListener('hashchange', handleHash);
+handleHash();
 </script>
 </body>
 </html>
