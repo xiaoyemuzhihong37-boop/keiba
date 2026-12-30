@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>大井競馬 トラックバイアス分析ツール｜2026/12/30(水) 全12R実測</title>
+
+  <!-- Discord / SNS共有用 OGPメタタグ -->
+  <meta property="og:title" content="📊 12/30(水) 大井競馬 トラックバイアス分析ツール（全12R実測）">
+  <meta property="og:description" content="12/30大井・稍重全12R実測！勝ち馬91.7%が4角4番手以内＆外(6-8枠)が馬券内50%独占！12/31東京2歳優駿牝馬(1600m内)向け道中捲り攻略＆馬場切替シミュレーション付き">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#070d19">
+
+  <style>
+    /* =========================================================
+       デザインシステム：ダークネイビー × ゴールド × エメラルド
+       完全スタンドアロン・インラインCSS（外部フォント/ライブラリ不使用）
+       ========================================================= */
+    :root {
+      --bg-base: #070d19;
+      --bg-surface: #0e172a;
+      --bg-card: #132038;
+      --bg-card-hover: #182947;
+      --bg-elevated: #1c2f50;
+
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-gold: rgba(245, 197, 66, 0.42);
+      --border-emerald: rgba(16, 185, 129, 0.42);
+      --border-rose: rgba(244, 63, 94, 0.42);
+
+      --gold: #f5c542;
+      --gold-soft: rgba(245, 197, 66, 0.14);
+      --gold-deep: #c99612;
+
+      --emerald: #10b981;
+      --emerald-light: #34d399;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+
+      --rose: #f43f5e;
+      --rose-light: #fb7185;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
+
+      --text-main: #f1f5f9;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(245, 197, 66, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 8%, rgba(16, 185, 129, 0.09), transparent 38%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 12px 48px;
+    }
+
+    /* ヘッダー */
+    .hero {
+      background: linear-gradient(145deg, #0f1b33 0%, #152544 55%, #0c1629 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold), var(--emerald), var(--gold));
+    }
+
+    .hero-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .pill-gold {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--border-gold);
+    }
+
+    .pill-emerald {
+      background: var(--emerald-soft);
+      color: var(--emerald-light);
+      border: 1px solid var(--border-emerald);
+    }
+
+    .pill-rose {
+      background: var(--rose-soft);
+      color: var(--rose-light);
+      border: 1px solid var(--border-rose);
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .hero-sub {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    /* セクション共通 */
+    .section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px 14px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-tag {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* タブボタングループ */
+    .tab-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      background: var(--bg-card);
+      color: var(--text-sub);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(245, 197, 66, 0.35);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(245, 197, 66, 0.18), rgba(16, 185, 129, 0.12));
+      color: #ffffff;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(245, 197, 66, 0.35);
+    }
+
+    .tab-btn .tab-indicator {
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .tab-btn.active .tab-indicator {
+      background: var(--gold);
+      color: #0b1120;
+      font-weight: 800;
+    }
+
+    /* 馬場状態詳細カード */
+    .condition-panel {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .cond-box {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 12px 13px;
+      border-left: 4px solid var(--gold);
+    }
+
+    .cond-box.emerald {
+      border-left-color: var(--emerald);
+    }
+
+    .cond-box.rose {
+      border-left-color: var(--rose);
+    }
+
+    .cond-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .cond-box .cond-label { color: var(--gold); }
+    .cond-box.emerald .cond-label { color: var(--emerald-light); }
+    .cond-box.rose .cond-label { color: var(--rose-light); }
+
+    .cond-text {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    /* 距離フィルター（横スクロール対応チップ） */
+    .dist-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .dist-btn {
+      appearance: none;
+      flex: 1 1 auto;
+      min-width: 96px;
+      background: var(--bg-card);
+      color: var(--text-sub);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: center;
+    }
+
+    .dist-btn:hover {
+      border-color: var(--emerald);
+      color: #ffffff;
+    }
+
+    .dist-btn.active {
+      background: linear-gradient(135deg, var(--emerald), #059669);
+      color: #03130d;
+      border-color: var(--emerald-light);
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    /* KPIカード 4枚 */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background: linear-gradient(160deg, var(--bg-card) 0%, #0f1b30 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 11px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card.gold { border-top: 3px solid var(--gold); }
+    .kpi-card.emerald { border-top: 3px solid var(--emerald); }
+    .kpi-card.sky { border-top: 3px solid var(--sky); }
+    .kpi-card.rose { border-top: 3px solid var(--rose); }
+
+    .kpi-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+
+    .kpi-val {
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .kpi-card.gold .kpi-val { color: var(--gold); }
+    .kpi-card.emerald .kpi-val { color: var(--emerald-light); }
+    .kpi-card.sky .kpi-val { color: var(--sky); }
+    .kpi-card.rose .kpi-val { color: var(--rose-light); }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    /* グラフコンテナ */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .chart-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px 12px;
+    }
+
+    .chart-title {
+      margin: 0 0 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 8px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .dot-1 { background: var(--gold); }
+    .dot-2 { background: var(--emerald); }
+    .dot-3 { background: var(--sky); }
+
+    /* 横棒積み上げバー */
+    .bar-row {
+      margin-bottom: 10px;
+    }
+
+    .bar-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 12px;
+      margin-bottom: 4px;
+      gap: 6px;
+    }
+
+    .bar-name {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .bar-nums {
+      font-size: 11.5px;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-nums strong {
+      color: var(--gold);
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .bar-seg {
+      height: 100%;
+      transition: width 0.35s ease;
+    }
+
+    .bar-seg.s1 { background: linear-gradient(90deg, #eab308, var(--gold)); }
+    .bar-seg.s2 { background: linear-gradient(90deg, #059669, var(--emerald-light)); }
+    .bar-seg.s3 { background: linear-gradient(90deg, #0284c7, var(--sky)); }
+
+    /* 1〜8枠 ミニグリッド */
+    .waku-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-subtle);
+    }
+
+    .waku-mini {
+      background: rgba(7, 13, 25, 0.55);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 6px 5px;
+      text-align: center;
+    }
+
+    .waku-mini-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin-bottom: 3px;
+    }
+
+    .waku-mini-stat {
+      font-size: 11px;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+
+    .waku-mini-total {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* 距離別攻略ガイド */
+    .guide-card {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(245, 197, 66, 0.08));
+      border: 1px solid var(--border-emerald);
+      border-radius: var(--radius-md);
+      padding: 13px;
+    }
+
+    .guide-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--emerald-light);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .guide-body {
+      margin: 0;
+      font-size: 12.8px;
+      color: var(--text-main);
+      line-height: 1.65;
+    }
+
+    /* 前半 vs 後半 比較 */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .split-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px;
+    }
+
+    .split-card.late {
+      border-color: var(--border-gold);
+      background: linear-gradient(160deg, #16243d 0%, #101b30 100%);
+    }
+
+    .split-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .split-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .split-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text-sub);
+    }
+
+    .split-list li {
+      background: rgba(7, 13, 25, 0.45);
+      padding: 7px 9px;
+      border-radius: 8px;
+      line-height: 1.45;
+    }
+
+    .split-list strong {
+      color: var(--gold);
+    }
+
+    .highlight-rose {
+      color: var(--rose-light);
+      font-weight: 800;
+    }
+
+    .highlight-emerald {
+      color: var(--emerald-light);
+      font-weight: 800;
+    }
+
+    /* 道中捲りピックアップ */
+    .makuri-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+
+    .makuri-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--emerald);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .makuri-card.upset {
+      border-left-color: var(--gold);
+      background: linear-gradient(135deg, rgba(245, 197, 66, 0.10), var(--bg-card));
+    }
+
+    .makuri-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .makuri-horse {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .makuri-up {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: var(--emerald-light);
+      border: 1px solid var(--border-emerald);
+    }
+
+    .makuri-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* 枠番バッジ（NAR/JRA公式カラー） */
+    .waku-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 900;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .w1 { background: #f8fafc; color: #0f172a; border: 1px solid #cbd5e1; }
+    .w2 { background: #1e293b; color: #ffffff; border: 1px solid #64748b; }
+    .w3 { background: #dc2626; color: #ffffff; }
+    .w4 { background: #2563eb; color: #ffffff; }
+    .w5 { background: #facc15; color: #0f172a; }
+    .w6 { background: #16a34a; color: #ffffff; }
+    .w7 { background: #ea580c; color: #ffffff; }
+    .w8 { background: #ec4899; color: #ffffff; }
+
+    /* レース結果一覧 */
+    .race-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .race-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .race-head {
+      background: rgba(7, 13, 25, 0.55);
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .race-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .race-info {
+      font-size: 11.5px;
+      color: var(--text-sub);
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .race-rows {
+      padding: 6px 10px 8px;
+    }
+
+    .horse-row {
+      display: grid;
+      grid-template-columns: 28px 26px 1fr auto;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 2px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      font-size: 12.5px;
+    }
+
+    .horse-row:last-child {
+      border-bottom: none;
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 900;
+    }
+
+    .r1 { background: var(--gold); color: #0b1120; }
+    .r2 { background: #cbd5e1; color: #0f172a; }
+    .r3 { background: #d97706; color: #ffffff; }
+
+    .horse-main {
+      min-width: 0;
+    }
+
+    .horse-title {
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .horse-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .horse-pass {
+      text-align: right;
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pass-seq {
+      font-weight: 800;
+      color: var(--emerald-light);
+      display: block;
+    }
+
+    .pass-agari {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    /* 引き継ぎメモ＆コピーボタン */
+    .memo-box {
+      width: 100%;
+      min-height: 210px;
+      background: #070d19;
+      color: var(--text-main);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      resize: vertical;
+      margin-bottom: 10px;
+    }
+
+    .copy-btn {
+      appearance: none;
+      width: 100%;
+      background: linear-gradient(135deg, var(--gold) 0%, #d4a017 100%);
+      color: #0b1120;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(245, 197, 66, 0.28);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .copy-btn:active {
+      transform: scale(0.98);
+    }
+
+    .copy-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    /* トースト通知 */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: #064e3b;
+      color: #ecfdf5;
+      border: 1px solid var(--emerald-light);
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 999;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* PC・タブレット向けレスポンシブ拡張 */
+    @media (min-width: 700px) {
+      .container {
+        padding: 24px 20px 60px;
+      }
+      .hero {
+        padding: 24px 24px;
+      }
+      .hero h1 {
+        font-size: 25px;
+      }
+      .tab-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .condition-panel {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .charts-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .split-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .makuri-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .race-list {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .waku-grid {
+        grid-template-columns: repeat(8, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- ヘッダー -->
+    <header class="hero">
+      <div class="hero-badge-row">
+        <span class="pill pill-gold">📊 全12R・36頭 実測検算済</span>
+        <span class="pill pill-emerald">🏟️ 大井ダート白砂9cm</span>
+        <span class="pill pill-rose">🎯 12/31 東京2歳優駿牝馬対応</span>
+      </div>
+      <h1>大井競馬 トラックバイアス分析ツール</h1>
+      <p class="hero-sub">2026/12/30(水) 晴・ダート稍重｜全12R（36頭）実測検算済 → 12/31(木) 東京2歳優駿牝馬攻略</p>
+    </header>
+
+    <!-- セクション1：馬場状態切替タブ -->
+    <section class="section" aria-label="馬場状態切替">
+      <div class="section-header">
+        <h2 class="section-title">🧭 馬場状態シミュレーション切替</h2>
+        <span class="section-tag">ワンタップ連動</span>
+      </div>
+
+      <div class="tab-grid" id="condTabs">
+        <button type="button" class="tab-btn active" data-cond="shigemo">
+          <span>🔥 12/30実測：ダート稍重</span>
+          <span class="tab-indicator">実測</span>
+        </button>
+        <button type="button" class="tab-btn" data-cond="dry">
+          <span>☀️ 12/31想定①：乾燥・良馬場</span>
+          <span class="tab-indicator">タフ化</span>
+        </button>
+        <button type="button" class="tab-btn" data-cond="wet">
+          <span>🌧️ 12/31想定②：雨・重〜不良</span>
+          <span class="tab-indicator">前残り</span>
+        </button>
+      </div>
+
+      <div class="condition-panel" id="condPanel"></div>
+    </section>
+
+    <!-- セクション2：距離コース切替タブ & KPI・グラフ -->
+    <section class="section" aria-label="距離コース別バイアス分析">
+      <div class="section-header">
+        <h2 class="section-title">📈 距離コース別 実測バイアス分析</h2>
+        <span class="section-tag" id="activeScopeLabel">全距離 (12R / 36頭)</span>
+      </div>
+
+      <div class="dist-tabs" id="distTabs">
+        <button type="button" class="dist-btn active" data-dist="ALL">全距離 (12R)</button>
+        <button type="button" class="dist-btn" data-dist="1200m外">1200m外 (5R)</button>
+        <button type="button" class="dist-btn" data-dist="1400m外">1400m外 (1R)</button>
+        <button type="button" class="dist-btn" data-dist="1600m内">1600m内 (5R)</button>
+        <button type="button" class="dist-btn" data-dist="1800m外">1800m外 (1R)</button>
+      </div>
+
+      <!-- 連動KPIカード 4枚 -->
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <!-- 連動ビジュアルグラフ 2本 -->
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title">
+            <span>🏁 4角通過順別 成績分布</span>
+            <span class="legend">
+              <span class="legend-item"><i class="dot dot-1"></i>1着</span>
+              <span class="legend-item"><i class="dot dot-2"></i>2着</span>
+              <span class="legend-item"><i class="dot dot-3"></i>3着</span>
+            </span>
+          </div>
+          <div id="cornerChart"></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">
+            <span>🎨 枠番区分別＆1〜8枠別 成績分布</span>
+            <span class="legend">
+              <span class="legend-item"><i class="dot dot-1"></i>1着</span>
+              <span class="legend-item"><i class="dot dot-2"></i>2着</span>
+              <span class="legend-item"><i class="dot dot-3"></i>3着</span>
+            </span>
+          </div>
+          <div id="wakuGroupChart"></div>
+          <div class="waku-grid" id="wakuSingleGrid"></div>
+        </div>
+      </div>
+
+      <!-- 距離別攻略ガイドカード -->
+      <div class="guide-card">
+        <div class="guide-title" id="guideTitle">🎯 攻略ガイド</div>
+        <p class="guide-body" id="guideBody"></p>
+      </div>
+    </section>
+
+    <!-- セクション3：前半(1-6R) vs 後半(7-12R) 馬場トレンド変化比較 -->
+    <section class="section" aria-label="前半と後半のトレンド比較">
+      <div class="section-header">
+        <h2 class="section-title">⏱️ 前半(1-6R) vs 後半(7-12R) 馬場トレンド変化</h2>
+        <span class="section-tag">後半は連対100%前</span>
+      </div>
+
+      <div class="split-grid">
+        <div class="split-card">
+          <div class="split-head">
+            <span class="split-title">前半（1R〜6R）</span>
+            <span class="pill pill-emerald">一部差し届く</span>
+          </div>
+          <ul class="split-list">
+            <li>4角1-2番手：<strong>1着 4/6</strong>・連対 6/12 (50.0%)・馬券内 9/18</li>
+            <li>4角6番手以下：<strong>1着 1</strong>・連対 3/12（4Rチミモウリョウ8番手差し切り、6Rシルエットライド10番手2着など一部差し届いた）</li>
+            <li>枠番内訳：内(1-2枠) <strong>2</strong> ・ 中(3-5枠) <strong>6</strong> ・ 外(6-8枠) <span class="highlight-emerald">10</span></li>
+          </ul>
+        </div>
+
+        <div class="split-card late">
+          <div class="split-head">
+            <span class="split-title">後半（7R〜12R）</span>
+            <span class="pill pill-gold">4角5番手以内が連対独占</span>
+          </div>
+          <ul class="split-list">
+            <li>4角1-2番手：<strong>1着 4/6</strong>・連対 6/12 (50.0%)・馬券内 7/18</li>
+            <li>4角3-5番手：<strong>1着 2/6</strong>・連対 6/12 (50.0%)・馬券内 8/18</li>
+            <li>4角6番手以下：<span class="highlight-rose">1着 0・連対 0/12 (0.0%)</span>・馬券内 3/18（後半は連対12/12＝<strong>100%が4角5番手以内</strong>！直線の追い込みは完全に3着まで）</li>
+            <li>枠番内訳：内(1-2枠) <strong>2</strong> ・ 中(3-5枠) <strong>8</strong> ・ 外(6-8枠) <strong>8</strong></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- セクション4：道中捲り好走馬ピックアップ -->
+    <section class="section" aria-label="道中捲り好走馬ピックアップ">
+      <div class="section-header">
+        <h2 class="section-title">🔥 道中捲り好走馬ピックアップ</h2>
+        <span class="section-tag">初角→4角で大幅押し上げ</span>
+      </div>
+
+      <div class="makuri-grid">
+        <div class="makuri-card upset">
+          <div class="makuri-top">
+            <span class="makuri-horse">7R 1600m内 1着 ⑦マイネルヴェーゼン</span>
+            <span class="makuri-up">+7アップ</span>
+          </div>
+          <div class="makuri-meta">
+            <span>11人気・48.4倍</span>
+            <span>通過：⑪⑫⑥④（上40.1）</span>
+            <span class="pill pill-gold">★単4,840円大波乱</span>
+          </div>
+        </div>
+
+        <div class="makuri-card">
+          <div class="makuri-top">
+            <span class="makuri-horse">5R 1600m内 3着 ⑥コロラドフォンテン</span>
+            <span class="makuri-up">+10アップ</span>
+          </div>
+          <div class="makuri-meta">
+            <span>4人気・15.4倍</span>
+            <span>通過：⑫⑪③②（上40.9）</span>
+          </div>
+        </div>
+
+        <div class="makuri-card">
+          <div class="makuri-top">
+            <span class="makuri-horse">10R 1600m内 3着 ②プロミストジーン</span>
+            <span class="makuri-up">+6アップ</span>
+          </div>
+          <div class="makuri-meta">
+            <span>1人気・2.1倍</span>
+            <span>通過：⑪⑪④⑤（上38.1）</span>
+            <span class="pill pill-emerald">★重賞</span>
+          </div>
+        </div>
+
+        <div class="makuri-card upset">
+          <div class="makuri-top">
+            <span class="makuri-horse">7R 1600m内 3着 ⑩マニス</span>
+            <span class="makuri-up">+5アップ</span>
+          </div>
+          <div class="makuri-meta">
+            <span>10人気・30.1倍</span>
+            <span>通過：⑪⑪⑥⑥（上40.7）</span>
+            <span class="pill pill-gold">★複620円</span>
+          </div>
+        </div>
+
+        <div class="makuri-card upset">
+          <div class="makuri-top">
+            <span class="makuri-horse">3R 1600m内 2着 ⑨レーヴダリア</span>
+            <span class="makuri-up">+4アップ</span>
+          </div>
+          <div class="makuri-meta">
+            <span>8人気・34.8倍</span>
+            <span>通過：⑩⑩⑧⑥（上39.5）</span>
+            <span class="pill pill-gold">★馬連2,000円・3連単9,100円</span>
+          </div>
+        </div>
+
+        <div class="makuri-card">
+          <div class="makuri-top">
+            <span class="makuri-horse">12R 1800m外 3着 ⑮マジックワーズ</span>
+            <span class="makuri-up">+2アップ</span>
+          </div>
+          <div class="makuri-meta">
+            <span>7人気・46.3倍</span>
+            <span>通過：⑥⑥④④（上38.6）</span>
+            <span class="pill pill-emerald">★複720円</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- セクション5：全12R 実測レース結果一覧 -->
+    <section class="section" aria-label="全12R実測レース結果一覧">
+      <div class="section-header">
+        <h2 class="section-title">📋 全12R 実測レース結果一覧</h2>
+        <span class="section-tag" id="raceCountLabel">表示中：12R</span>
+      </div>
+
+      <div class="race-list" id="raceList"></div>
+    </section>
+
+    <!-- セクション6：翌日(12/31)チャット引き継ぎ用コピペメモ -->
+    <section class="section" aria-label="翌日チャット引き継ぎ用メモ">
+      <div class="section-header">
+        <h2 class="section-title">📋 翌日(12/31)チャット引き継ぎ用コピペメモ</h2>
+        <span class="section-tag">ワンタップコピー</span>
+      </div>
+
+      <textarea id="handoffMemo" class="memo-box" readonly aria-label="12月31日チャット引き継ぎ用メモ">【2026/12/30(水) 大井競馬 トラックバイアス実測サマリー → 12/31(木) 東京2歳優駿牝馬デー引き継ぎ】
+■ 馬場：晴・ダート稍重（全12R・36頭実測検算済）
+■ 脚質バイアス：
+・勝ち馬の91.7%(11/12頭)が4角4番手以内、連対の87.5%(21/24頭)が4角5番手以内。
+・後半(7-12R)は連対12/12頭＝100%が4角5番手以内。4角6番手以下は連対0%で直線一気は3着まで。
+■ 枠順バイアス：
+・外枠(6-8枠)が馬券内50.0%(18/36頭・7勝)と圧倒的優位。
+・内枠(1-2枠)は11.1%(4/36頭・1枠0勝)と砂が深く苦戦。
+■ 1600m内（東京2歳優駿牝馬と同舞台・5R実測）の核心：
+・勝ち馬5/5頭すべて4角4番手以内＋3〜4角「道中捲り」が大爆発！
+  (7R⑦+7アップ48.4倍1着、3R⑨+4アップ34.8倍2着、5R⑥+10アップ3着、10R②+6アップ3着)
+■ 12/31(木) 狙い目＆罠：
+・良馬場(乾燥タフ化)なら6-8枠のスムーズ先行＋3角から動ける捲り型が最強。1200mからの延長単調逃げ＆1枠揉まれ馬は危険。
+・雨(重〜不良)なら脚抜き良化で4角1-2番手の前残り比重がさらに上昇。</textarea>
+
+      <button type="button" class="copy-btn" id="copyBtn">📋 引き継ぎメモをコピー</button>
+    </section>
+
+    <footer class="footer">
+      大井競馬 トラックバイアス分析ツール｜2026/12/30(水) 全12R実測データ完全準拠
+    </footer>
+  </div>
+
+  <!-- コピー完了トースト -->
+  <div id="toast" class="toast" role="status" aria-live="polite">✅ 引き継ぎメモをクリップボードにコピーしました！</div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================
+         1. 全12R・36頭 実測データ（数値改変厳禁）
+         ========================================================= */
+      const RACES = [
+        {
+          no: 1, name: "数え日賞", dist: "1600m内", runners: 12,
+          results: [
+            { rank: 1, waku: 6, num: "⑧", name: "ブッチギレ", pop: "1人", odds: "2.0", pass: "②②①①", c1: 2, c4: 1, agari: "41.0" },
+            { rank: 2, waku: 2, num: "②", name: "ルールオーヴァー", pop: "3人", odds: "4.5", pass: "⑤⑤④④", c1: 5, c4: 4, agari: "41.1" },
+            { rank: 3, waku: 4, num: "④", name: "ルカドリーマー", pop: "5人", odds: "31.7", pass: "⑦⑦⑥⑤", c1: 7, c4: 5, agari: "41.0" }
+          ]
+        },
+        {
+          no: 2, name: "3歳三四", dist: "1200m外", runners: 14,
+          results: [
+            { rank: 1, waku: 7, num: "⑪", name: "ディアーモルタル", pop: "1人", odds: "1.7", pass: "②③", c1: 2, c4: 3, agari: "38.0" },
+            { rank: 2, waku: 6, num: "⑩", name: "キングスメッセージ", pop: "2人", odds: "2.6", pass: "②①", c1: 2, c4: 1, agari: "38.2" },
+            { rank: 3, waku: 3, num: "④", name: "カフジライオル", pop: "8人", odds: "64.3", pass: "①①", c1: 1, c4: 1, agari: "39.0" }
+          ]
+        },
+        {
+          no: 3, name: "2歳一二", dist: "1600m内", runners: 10,
+          results: [
+            { rank: 1, waku: 7, num: "⑦", name: "ナンデデルマ", pop: "1人", odds: "1.7", pass: "①①①①", c1: 1, c4: 1, agari: "40.2" },
+            { rank: 2, waku: 8, num: "⑨", name: "レーヴダリア", pop: "8人", odds: "34.8", pass: "⑩⑩⑧⑥", c1: 10, c4: 6, agari: "39.5" },
+            { rank: 3, waku: 5, num: "⑤", name: "トーケンゴット", pop: "2人", odds: "3.0", pass: "③④④③", c1: 3, c4: 3, agari: "40.6" }
+          ]
+        },
+        {
+          no: 4, name: "白鳥特別", dist: "1200m外", runners: 11,
+          results: [
+            { rank: 1, waku: 6, num: "⑥", name: "チミモウリョウ", pop: "2人", odds: "3.9", pass: "⑧⑧", c1: 8, c4: 8, agari: "36.8" },
+            { rank: 2, waku: 7, num: "⑧", name: "キングビー", pop: "1人", odds: "1.8", pass: "①②", c1: 1, c4: 2, agari: "37.7" },
+            { rank: 3, waku: 1, num: "①", name: "フリートブラック", pop: "4人", odds: "7.6", pass: "①①", c1: 1, c4: 1, agari: "38.2" }
+          ]
+        },
+        {
+          no: 5, name: "C2七八", dist: "1600m内", runners: 13,
+          results: [
+            { rank: 1, waku: 6, num: "⑩", name: "ブラーヴジャン", pop: "1人", odds: "1.1", pass: "③③①①", c1: 3, c4: 1, agari: "39.4" },
+            { rank: 2, waku: 7, num: "⑪", name: "ペイシャキセキ", pop: "3人", odds: "13.2", pass: "④④⑤⑤", c1: 4, c4: 5, agari: "40.5" },
+            { rank: 3, waku: 4, num: "⑥", name: "コロラドフォンテン", pop: "4人", odds: "15.4", pass: "⑫⑪③②", c1: 12, c4: 2, agari: "40.9" }
+          ]
+        },
+        {
+          no: 6, name: "C2七八", dist: "1200m外", runners: 14,
+          results: [
+            { rank: 1, waku: 6, num: "⑩", name: "バルトロ", pop: "1人", odds: "2.3", pass: "②②", c1: 2, c4: 2, agari: "38.5" },
+            { rank: 2, waku: 4, num: "⑥", name: "シルエットライド", pop: "4人", odds: "8.4", pass: "⑫⑩", c1: 12, c4: 10, agari: "37.6" },
+            { rank: 3, waku: 5, num: "⑧", name: "ブライトテラ", pop: "2人", odds: "3.9", pass: "⑪⑩", c1: 11, c4: 10, agari: "38.0" }
+          ]
+        },
+        {
+          no: 7, name: "C1六七八", dist: "1600m内", runners: 13,
+          results: [
+            { rank: 1, waku: 5, num: "⑦", name: "マイネルヴェーゼン", pop: "11人", odds: "48.4", pass: "⑪⑫⑥④", c1: 11, c4: 4, agari: "40.1" },
+            { rank: 2, waku: 6, num: "⑨", name: "ヒンナ", pop: "5人", odds: "6.1", pass: "①①①①", c1: 1, c4: 1, agari: "41.1" },
+            { rank: 3, waku: 6, num: "⑩", name: "マニス", pop: "10人", odds: "30.1", pass: "⑪⑪⑥⑥", c1: 11, c4: 6, agari: "40.7" }
+          ]
+        },
+        {
+          no: 8, name: "弁天橋賞", dist: "1400m外", runners: 9,
+          results: [
+            { rank: 1, waku: 5, num: "⑤", name: "スターオブムーラン", pop: "1人", odds: "1.3", pass: "③②①", c1: 3, c4: 1, agari: "37.7" },
+            { rank: 2, waku: 3, num: "③", name: "エスプリワールド", pop: "5人", odds: "23.9", pass: "③③③", c1: 3, c4: 3, agari: "38.2" },
+            { rank: 3, waku: 7, num: "⑧", name: "ニジノカナタニ", pop: "4人", odds: "14.8", pass: "①①①", c1: 1, c4: 1, agari: "38.7" }
+          ]
+        },
+        {
+          no: 9, name: "冬麗賞", dist: "1200m外", runners: 12,
+          results: [
+            { rank: 1, waku: 8, num: "⑫", name: "ブルーリベリュール", pop: "2人", odds: "3.7", pass: "①①", c1: 1, c4: 1, agari: "38.7" },
+            { rank: 2, waku: 5, num: "⑤", name: "コトリノサエズリ", pop: "1人", odds: "1.4", pass: "④③", c1: 4, c4: 3, agari: "38.2" },
+            { rank: 3, waku: 4, num: "④", name: "ファインブレード", pop: "4人", odds: "19.3", pass: "⑨⑧", c1: 9, c4: 8, agari: "37.8" }
+          ]
+        },
+        {
+          no: 10, name: "東京シンデレラマイル", dist: "1600m内", runners: 13,
+          results: [
+            { rank: 1, waku: 5, num: "⑥", name: "モモンウールー", pop: "5人", odds: "11.8", pass: "②②②②", c1: 2, c4: 2, agari: "38.3" },
+            { rank: 2, waku: 6, num: "⑧", name: "ホーリーグレイル", pop: "2人", odds: "3.6", pass: "⑤⑤④③", c1: 5, c4: 3, agari: "38.2" },
+            { rank: 3, waku: 2, num: "②", name: "プロミストジーン", pop: "1人", odds: "2.1", pass: "⑪⑪④⑤", c1: 11, c4: 5, agari: "38.1" }
+          ]
+        },
+        {
+          no: 11, name: "睦坂賞", dist: "1200m外", runners: 12,
+          results: [
+            { rank: 1, waku: 2, num: "②", name: "トップレジェンド", pop: "1人", odds: "2.3", pass: "④③", c1: 4, c4: 3, agari: "38.0" },
+            { rank: 2, waku: 3, num: "③", name: "メイショウアキカゼ", pop: "4人", odds: "9.0", pass: "⑦⑤", c1: 7, c4: 5, agari: "37.8" },
+            { rank: 3, waku: 6, num: "⑧", name: "マジシャンガール", pop: "5人", odds: "9.1", pass: "⑦⑧", c1: 7, c4: 8, agari: "37.9" }
+          ]
+        },
+        {
+          no: 12, name: "冬野特別", dist: "1800m外", runners: 16,
+          results: [
+            { rank: 1, waku: 4, num: "⑦", name: "ナインフォルド", pop: "2人", odds: "6.5", pass: "②②①①", c1: 2, c4: 1, agari: "38.2" },
+            { rank: 2, waku: 7, num: "⑭", name: "キタノファーンヒル", pop: "1人", odds: "1.6", pass: "③③③②", c1: 3, c4: 2, agari: "38.1" },
+            { rank: 3, waku: 8, num: "⑮", name: "マジックワーズ", pop: "7人", odds: "46.3", pass: "⑥⑥④④", c1: 6, c4: 4, agari: "38.6" }
+          ]
+        }
+      ];
+
+      /* =========================================================
+         2. 馬場状態タブ別テキストデータ
+         ========================================================= */
+      const CONDITIONS = {
+        shigemo: {
+          label: "🔥 12/30実測：ダート稍重",
+          cards: [
+            {
+              type: "gold",
+              title: "📌 核心（全12R実測）",
+              text: "外枠(6-8枠)が馬券内50.0%(18/36頭・7勝)と圧倒的優位。内(1-2枠)は11.1%(4/36頭・1枠0勝)と砂が深く苦戦。勝ち馬の91.7%(11/12頭)が4角4番手以内、連対の87.5%(21/24頭)が4角5番手以内。"
+            },
+            {
+              type: "emerald",
+              title: "🎯 狙い目",
+              text: "6〜8枠のスムーズな好位先行馬、および1600m内での「3〜4角道中捲り」パワー型。"
+            },
+            {
+              type: "rose",
+              title: "⚠️ 危険パターン",
+              text: "1〜2枠で包まれる先行馬、4角6番手以下から直線一気狙い（後半は連対0%）。"
+            }
+          ]
+        },
+        dry: {
+          label: "☀️ 12/31想定①：乾燥・良馬場（晴れ続き・タフ化）",
+          cards: [
+            {
+              type: "gold",
+              title: "📌 核心（乾燥タフ化）",
+              text: "白砂9cmがさらに乾いてパワー＆スタミナ要求度が最大化。12/30に続いて外(6-8枠)のスムーズ先行＋3角から動ける捲り型が最強。"
+            },
+            {
+              type: "emerald",
+              title: "🏆 東京2歳優駿牝馬(1600m内)攻略",
+              text: "12/30の1600m内は5Rすべて勝ち馬4角4番手以内＋道中捲り大爆発（7R⑦+7アップ48.4倍1着、3R⑨+4アップ34.8倍2着、5R⑥+10アップ3着）。1200mからの距離延長先行馬はオーバーペース罠。外枠好位＆捲り差し重視！"
+            },
+            {
+              type: "rose",
+              title: "⚠️ 危険パターン",
+              text: "最内1枠の揉まれリスク馬、スピード任せの単調逃げ（1600m内は前傾で捕まりやすい）。"
+            }
+          ]
+        },
+        wet: {
+          label: "🌧️ 12/31想定②：雨・重〜不良（スピード前残り化）",
+          cards: [
+            {
+              type: "gold",
+              title: "📌 核心（スピード前残り化）",
+              text: "脚抜きが良くなると時計が速くなり、12/29(重)の前半のように「4角1-2番手の前残り」比重がさらに跳ね上がる。"
+            },
+            {
+              type: "emerald",
+              title: "🎯 狙い目",
+              text: "1200m外は4角1-2番手の逃げ・番手軸。1600m内でもスピード持続力のある先行馬が粘り込みやすい。"
+            },
+            {
+              type: "rose",
+              title: "⚠️ 危険パターン",
+              text: "後方待機一辺倒の追い込み馬（前が止まらず物理限界）。"
+            }
+          ]
+        }
+      };
+
+      /* =========================================================
+         3. 距離 × 馬場状態 連動攻略ガイド
+         ========================================================= */
+      const DIST_GUIDES = {
+        ALL: {
+          shigemo: "全12R通じて「4角4番手以内の勝ち切り(91.7%)」と「外枠6-8枠の馬券内占有(50.0%)」が明確。特に後半7-12Rは連対100%が4角5番手以内で、外目スムーズ先行＋3〜4角で押し上げられる機動力型が軸に最適。",
+          dry: "晴天続きで白砂9cmがさらに乾く想定。パワー消耗戦になるため、12/30以上の「外枠6-8枠優位＋道中捲り」が機能。内枠の砂被り馬と一本調子の逃げ馬は評価を下げたい。",
+          wet: "降雨で脚抜きが良化すれば、12/30の先行優位がさらに先鋭化。4角1-2番手の逃げ・番手馬がそのまま押し切るケースが増え、後方一気は物理的に届きにくくなる。"
+        },
+        "1200m外": {
+          shigemo: "1200m外(5R)は外枠6-8枠が馬券内46.7%(7/15頭)と好調。4Rチミモウリョウ(8番手)のみ差し切ったが、基本は4角3番手以内のスピード先行馬が軸。後半の9R・11Rはいずれも4角3番手以内が勝利。",
+          dry: "良馬場タフ化で上がり時計が掛かると、外枠から砂を被らず運べる好位先行馬がさらに有利。内枠で包まれると砂を被って減速しやすい。",
+          wet: "重〜不良の1200m外は完全な「4角1-2番手スピード前残り」舞台。テンの速い逃げ・番手馬を最優先し、後方待機馬は軽視がセオリー。"
+        },
+        "1400m外": {
+          shigemo: "8R弁天橋賞(9頭立)は4角1-3番手の先行勢が1〜3着を独占（5枠→3枠→7枠）。1200m以上に道中のポジション確保が重要で、4角先頭〜3番手以内が絶対条件。",
+          dry: "乾燥良馬場の1400m外はタフな持続力戦。1200mからの延長馬よりも、1400〜1600mで好位から粘れるスタミナ型を重視。",
+          wet: "脚抜きが良くなるとスピードの絶対値で押し切れるため、4角1-2番手で運べる先行馬のワンツー決着を狙いたい。"
+        },
+        "1600m内": {
+          shigemo: "東京2歳優駿牝馬と同舞台の1600m内(5R)は、勝ち馬5/5頭(100%)が4角4番手以内！さらに道中捲りが大爆発（7R⑦+7アップ48.4倍1着、3R⑨+4アップ34.8倍2着、5R⑥+10アップ3着、10R②+6アップ3着）。",
+          dry: "【東京2歳優駿牝馬 重点攻略】乾燥タフ化で1200mからの距離延長先行馬はオーバーペースの罠になりやすい。6-8枠の好位差し＋3〜4角で外から捲れるパワー型を最上位評価！最内1枠の揉まれリスクに注意。",
+          wet: "重〜不良の1600m内は内回り特有のコーナーワークとスピード持続力が活き、4角1-2番手の逃げ・先行馬が粘り込みやすい。道中捲りも早め(3角手前)に動ける馬のみ。"
+        },
+        "1800m外": {
+          shigemo: "12R冬野特別(16頭立)は4角1→2→4番手の先行・好位決着。3着⑮マジックワーズ(7人気・46.3倍)も道中+2アップで4角4番手まで押し上げており、外枠(7・8枠)のスムーズな立ち回りが活きた。",
+          dry: "タフな良馬場の1800m外はスタミナと外目の進路取りが鍵。4角4番手以内に取り付ける持続力型＋外枠勢を素直に信頼。",
+          wet: "時計が速くなるとスロー〜ミドルからの前残り決着が濃厚。4角1-3番手で折り合える先行馬を中心に組み立てたい。"
+        }
+      };
+
+      /* =========================================================
+         4. アプリ状態管理
+         ========================================================= */
+      let state = {
+        cond: "shigemo",
+        dist: "ALL"
+      };
+
+      /* =========================================================
+         5. ユーティリティ関数
+         ========================================================= */
+      function pct(num, den) {
+        if (!den) return "0.0";
+        return ((num / den) * 100).toFixed(1);
+      }
+
+      function getFilteredRaces() {
+        if (state.dist === "ALL") return RACES;
+        return RACES.filter(function (r) { return r.dist === state.dist; });
+      }
+
+      /* =========================================================
+         6. セクション1（馬場状態パネル）描画
+         ========================================================= */
+      function renderConditionPanel() {
+        const panel = document.getElementById("condPanel");
+        const data = CONDITIONS[state.cond];
+        panel.innerHTML = data.cards.map(function (c) {
+          const cls = c.type === "emerald" ? "cond-box emerald" : (c.type === "rose" ? "cond-box rose" : "cond-box");
+          return (
+            '<div class="' + cls + '">' +
+              '<div class="cond-label">' + c.title + '</div>' +
+              '<p class="cond-text">' + c.text + '</p>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      /* =========================================================
+         7. セクション2（KPI・グラフ・攻略ガイド）＆セクション5（レース一覧）描画
+         ========================================================= */
+      function renderAnalytics() {
+        const races = getFilteredRaces();
+        const raceCount = races.length;
+        const allHorses = [];
+        races.forEach(function (r) {
+          r.results.forEach(function (h) {
+            allHorses.push(h);
+          });
+        });
+        const totalHorses = allHorses.length; // raceCount * 3
+
+        // スコープラベル更新
+        const scopeName = state.dist === "ALL" ? "全距離" : state.dist;
+        document.getElementById("activeScopeLabel").textContent = scopeName + " (" + raceCount + "R / " + totalHorses + "頭)";
+        document.getElementById("raceCountLabel").textContent = "表示中：" + raceCount + "R（" + scopeName + "）";
+
+        // KPI算出
+        const winC4Le4 = allHorses.filter(function (h) { return h.rank === 1 && h.c4 <= 4; }).length;
+        const top2C4Le5 = allHorses.filter(function (h) { return h.rank <= 2 && h.c4 <= 5; }).length;
+        const outerIn3 = allHorses.filter(function (h) { return h.waku >= 6; }).length;
+        const innerIn3 = allHorses.filter(function (h) { return h.waku <= 2; }).length;
+
+        const kpiHTML = [
+          {
+            cls: "gold",
+            title: "勝ち馬 4角4番手以内率",
+            val: pct(winC4Le4, raceCount) + "%",
+            sub: "[" + winC4Le4 + " / " + raceCount + "頭]"
+          },
+          {
+            cls: "emerald",
+            title: "連対馬 4角5番手以内率",
+            val: pct(top2C4Le5, raceCount * 2) + "%",
+            sub: "[" + top2C4Le5 + " / " + (raceCount * 2) + "頭]"
+          },
+          {
+            cls: "sky",
+            title: "外枠(6-8枠) 馬券内占有率",
+            val: pct(outerIn3, totalHorses) + "%",
+            sub: "[" + outerIn3 + " / " + totalHorses + "頭]"
+          },
+          {
+            cls: "rose",
+            title: "内枠(1-2枠) 馬券内占有率",
+            val: pct(innerIn3, totalHorses) + "%",
+            sub: "[" + innerIn3 + " / " + totalHorses + "頭]"
+          }
+        ].map(function (k) {
+          return (
+            '<div class="kpi-card ' + k.cls + '">' +
+              '<div class="kpi-title">' + k.title + '</div>' +
+              '<div class="kpi-val">' + k.val + '</div>' +
+              '<div class="kpi-sub">' + k.sub + '</div>' +
+            '</div>'
+          );
+        }).join("");
+        document.getElementById("kpiGrid").innerHTML = kpiHTML;
+
+        // グラフ1：4角通過順別 成績分布
+        const cornerGroups = [
+          { label: "1〜2番手", fn: function (h) { return h.c4 <= 2; } },
+          { label: "3〜5番手", fn: function (h) { return h.c4 >= 3 && h.c4 <= 5; } },
+          { label: "6番手以下", fn: function (h) { return h.c4 >= 6; } }
+        ];
+
+        document.getElementById("cornerChart").innerHTML = cornerGroups.map(function (g) {
+          const list = allHorses.filter(g.fn);
+          const r1 = list.filter(function (h) { return h.rank === 1; }).length;
+          const r2 = list.filter(function (h) { return h.rank === 2; }).length;
+          const r3 = list.filter(function (h) { return h.rank === 3; }).length;
+          const tot = list.length;
+          return buildStackedBar(g.label, r1, r2, r3, tot, totalHorses);
+        }).join("");
+
+        // グラフ2：枠番区分別
+        const wakuGroups = [
+          { label: "内（1〜2枠）", fn: function (h) { return h.waku <= 2; } },
+          { label: "中（3〜5枠）", fn: function (h) { return h.waku >= 3 && h.waku <= 5; } },
+          { label: "外（6〜8枠）", fn: function (h) { return h.waku >= 6; } }
+        ];
+
+        document.getElementById("wakuGroupChart").innerHTML = wakuGroups.map(function (g) {
+          const list = allHorses.filter(g.fn);
+          const r1 = list.filter(function (h) { return h.rank === 1; }).length;
+          const r2 = list.filter(function (h) { return h.rank === 2; }).length;
+          const r3 = list.filter(function (h) { return h.rank === 3; }).length;
+          const tot = list.length;
+          return buildStackedBar(g.label, r1, r2, r3, tot, totalHorses);
+        }).join("");
+
+        // 1〜8枠別 ミニグリッド
+        let wakuSingleHTML = "";
+        for (let w = 1; w <= 8; w++) {
+          const list = allHorses.filter(function (h) { return h.waku === w; });
+          const r1 = list.filter(function (h) { return h.rank === 1; }).length;
+          const r2 = list.filter(function (h) { return h.rank === 2; }).length;
+          const r3 = list.filter(function (h) { return h.rank === 3; }).length;
+          wakuSingleHTML +=
+            '<div class="waku-mini">' +
+              '<div class="waku-mini-head">' +
+                '<span class="waku-badge w' + w + '">' + w + '枠</span>' +
+              '</div>' +
+              '<div class="waku-mini-stat">' + r1 + '-' + r2 + '-' + r3 + '</div>' +
+              '<div class="waku-mini-total">計' + list.length + '頭</div>' +
+            '</div>';
+        }
+        document.getElementById("wakuSingleGrid").innerHTML = wakuSingleHTML;
+
+        // 距離×馬場 攻略ガイド更新
+        const condName = CONDITIONS[state.cond].label;
+        document.getElementById("guideTitle").textContent = "🎯 " + scopeName + " 攻略ガイド（" + condName + "）";
+        document.getElementById("guideBody").textContent = DIST_GUIDES[state.dist][state.cond];
+
+        // セクション5：レース結果一覧更新
+        renderRaceList(races);
+      }
+
+      function buildStackedBar(label, r1, r2, r3, tot, totalHorses) {
+        const p1 = totalHorses ? (r1 / totalHorses) * 100 : 0;
+        const p2 = totalHorses ? (r2 / totalHorses) * 100 : 0;
+        const p3 = totalHorses ? (r3 / totalHorses) * 100 : 0;
+        const pTot = pct(tot, totalHorses);
+
+        return (
+          '<div class="bar-row">' +
+            '<div class="bar-meta">' +
+              '<span class="bar-name">' + label + '</span>' +
+              '<span class="bar-nums">' + r1 + '-' + r2 + '-' + r3 + '（計' + tot + '頭 / <strong>' + pTot + '%</strong>）</span>' +
+            '</div>' +
+            '<div class="bar-track">' +
+              '<div class="bar-seg s1" style="width:' + p1.toFixed(2) + '%"></div>' +
+              '<div class="bar-seg s2" style="width:' + p2.toFixed(2) + '%"></div>' +
+              '<div class="bar-seg s3" style="width:' + p3.toFixed(2) + '%"></div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderRaceList(races) {
+        const container = document.getElementById("raceList");
+        container.innerHTML = races.map(function (r) {
+          const rowsHTML = r.results.map(function (h) {
+            const up = h.c1 - h.c4;
+            const upTag = up >= 4 ? ' <span style="color:#34d399;font-weight:800;">(+' + up + '捲)</span>' : '';
+            return (
+              '<div class="horse-row">' +
+                '<span class="rank-badge r' + h.rank + '">' + h.rank + '</span>' +
+                '<span class="waku-badge w' + h.waku + '">' + h.waku + '</span>' +
+                '<div class="horse-main">' +
+                  '<div class="horse-title">' + h.num + h.name + upTag + '</div>' +
+                  '<div class="horse-sub">' + h.pop + ' / ' + h.odds + '倍</div>' +
+                '</div>' +
+                '<div class="horse-pass">' +
+                  '<span class="pass-seq">' + h.pass + '</span>' +
+                  '<span class="pass-agari">上' + h.agari + '</span>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join("");
+
+          return (
+            '<article class="race-card">' +
+              '<div class="race-head">' +
+                '<span class="race-name">' + r.no + 'R ' + r.name + '</span>' +
+                '<span class="race-info">' + r.dist + '・' + r.runners + '頭</span>' +
+              '</div>' +
+              '<div class="race-rows">' + rowsHTML + '</div>' +
+            '</article>'
+          );
+        }).join("");
+      }
+
+      /* =========================================================
+         8. イベントリスナー登録
+         ========================================================= */
+      document.getElementById("condTabs").addEventListener("click", function (e) {
+        const btn = e.target.closest(".tab-btn");
+        if (!btn) return;
+        state.cond = btn.getAttribute("data-cond");
+        document.querySelectorAll("#condTabs .tab-btn").forEach(function (b) {
+          b.classList.toggle("active", b === btn);
+        });
+        renderConditionPanel();
+        renderAnalytics();
+      });
+
+      document.getElementById("distTabs").addEventListener("click", function (e) {
+        const btn = e.target.closest(".dist-btn");
+        if (!btn) return;
+        state.dist = btn.getAttribute("data-dist");
+        document.querySelectorAll("#distTabs .dist-btn").forEach(function (b) {
+          b.classList.toggle("active", b === btn);
+        });
+        renderAnalytics();
+      });
+
+      // ワンタップコピー＆トースト通知（alert不使用）
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove("show");
+        }, 2400);
+      }
+
+      document.getElementById("copyBtn").addEventListener("click", function () {
+        const memo = document.getElementById("handoffMemo");
+        memo.focus();
+        memo.select();
+        memo.setSelectionRange(0, memo.value.length);
+        try {
+          const ok = document.execCommand("copy");
+          if (ok) {
+            showToast("✅ 引き継ぎメモをクリップボードにコピーしました！");
+          } else {
+            showToast("⚠️ コピーに失敗しました。手動で選択してコピーしてください。");
+          }
+        } catch (err) {
+          showToast("⚠️ コピーに失敗しました。手動で選択してコピーしてください。");
+        }
+      });
+
+      /* =========================================================
+         9. 初期描画
+         ========================================================= */
+      renderConditionPanel();
+      renderAnalytics();
+    })();
+  </script>
+</body>
+</html>
