@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>🏇 1/1(金) 川崎競馬 トラックバイアス分析ツール</title>
+<meta name="theme-color" content="#0f172a" />
+<meta property="og:title" content="🏇 1/1(金) 川崎競馬 トラックバイアス分析ツール" />
+<meta property="og:description" content="全12R実測｜4角1-2番手11勝・複勝率80.8%！後方8番手〜は0-0-0/52(0.0%)の超前残り＆後半は内1-3枠複勝率38.9%へ加速！" />
+<meta property="og:url" content="https://xiaoyemuzhihong37-boop.github.io/keiba/kawasaki_bias_20270101.html" />
+<meta property="og:type" content="website" />
+<style>
+  :root {
+    --bg: #0b1120;
+    --card: #131c31;
+    --card2: #1a2540;
+    --border: #283655;
+    --gold: #f5c542;
+    --gold-dim: rgba(245, 197, 66, 0.16);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --green: #34d399;
+    --red: #f87171;
+    --blue: #60a5fa;
+    --purple: #c084fc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    padding-top: max(18px, env(safe-area-inset-top));
+    padding-bottom: max(40px, env(safe-area-inset-bottom));
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+  .container { max-width: 980px; margin: 0 auto; padding: 12px 14px 40px; }
+  .hero {
+    background: linear-gradient(135deg, #16233d 0%, #0f172a 100%);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--gold);
+    border-radius: 16px;
+    padding: 18px 16px;
+    margin-bottom: 14px;
+  }
+  .hero-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold);
+    background: var(--gold-dim);
+    border: 1px solid rgba(245, 197, 66, 0.4);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  h1 { margin: 0 0 6px; font-size: 20px; letter-spacing: 0.02em; }
+  .subtitle { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+  .action-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform .12s, opacity .12s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-discord { background: #5865F2; color: #fff; }
+  .btn-memo { background: var(--gold); color: #0f172a; }
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #10b981; color: #052e16; font-weight: 700; font-size: 13px;
+    padding: 10px 18px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0,0,0,.45);
+    opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 999;
+  }
+  .toast.show { opacity: 1; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .tab {
+    background: var(--card); color: var(--muted);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .tab.active { background: var(--gold-dim); color: var(--gold); border-color: var(--gold); }
+  .section {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 15px; margin-bottom: 14px;
+  }
+  .section-title {
+    margin: 0 0 10px; font-size: 15px; font-weight: 800; color: var(--gold);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px; text-align: center;
+  }
+  .kpi-label { font-size: 11px; color: var(--muted); }
+  .kpi-val { font-size: 20px; font-weight: 800; color: var(--text); margin: 2px 0; }
+  .kpi-sub { font-size: 11px; color: var(--gold); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+  .bar-row { margin-bottom: 10px; }
+  .bar-head { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; }
+  .bar-track { background: #0f172a; border-radius: 999px; height: 11px; overflow: hidden; border: 1px solid #1e293b; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width .35s ease; }
+  .advice-box {
+    background: var(--card2); border-left: 4px solid var(--gold);
+    border-radius: 10px; padding: 12px 14px; font-size: 13px;
+  }
+  .advice-box ul { margin: 6px 0 0; padding-left: 18px; }
+  .advice-box li { margin-bottom: 4px; }
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 640px) { .compare-grid { grid-template-columns: 1fr; } }
+  .compare-card {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px; font-size: 12.5px;
+  }
+  .compare-card h4 { margin: 0 0 6px; font-size: 13.5px; color: var(--gold); }
+  .makuri-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  @media (max-width: 640px) { .makuri-list { grid-template-columns: 1fr; } }
+  .makuri-item {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px; font-size: 12.5px;
+  }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 620px; }
+  th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--gold); font-weight: 700; background: #0f172a; }
+  .waku {
+    display: inline-block; width: 20px; height: 20px; line-height: 20px; text-align: center;
+    border-radius: 4px; font-weight: 800; font-size: 11px; margin-right: 4px;
+  }
+  .w1 { background: #fff; color: #111; }
+  .w2 { background: #1e293b; color: #fff; border: 1px solid #64748b; }
+  .w3 { background: #dc2626; color: #fff; }
+  .w4 { background: #2563eb; color: #fff; }
+  .w5 { background: #eab308; color: #111; }
+  .w6 { background: #16a34a; color: #fff; }
+  .w7 { background: #ea580c; color: #fff; }
+  .w8 { background: #ec4899; color: #fff; }
+  .memo-pre {
+    background: #090e1a; border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px; font-size: 12px; white-space: pre-wrap; color: #e2e8f0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin: 0;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="hero">
+    <div class="hero-badge">KAWASAKI TRACK BIAS ANALYZER｜2027.01.01 (FRI)</div>
+    <h1>🏇 1/1(金) 川崎競馬 トラックバイアス分析ツール</h1>
+    <p class="subtitle">1周1200m・直線300m・青森産海砂8.5cm｜全12R（延べ139頭）実測集計｜1〜2R重 → 3〜12R稍重</p>
+    <div class="action-row">
+      <button class="btn btn-discord" onclick="copyDiscord()">💬 Discord投稿文をコピー</button>
+      <button class="btn btn-memo" onclick="copyMemo()">📋 翌日引き継ぎメモをコピー</button>
+    </div>
+  </div>
+
+  <!-- 馬場状態切替 -->
+  <div class="section">
+    <div class="section-title">🌤️ 馬場状態シナリオ切替（翌日予想シミュレーション連動）</div>
+    <div class="tabs" id="babaTabs">
+      <button class="tab active" data-baba="actual" onclick="setBaba('actual')">📊 当日実測（1-2R重→3-12R稍重）</button>
+      <button class="tab" data-baba="dry" onclick="setBaba('dry')">☀️ 翌日想定：乾燥（良）</button>
+      <button class="tab" data-baba="wet" onclick="setBaba('wet')">🌧️ 翌日想定：水分増（重〜不良）</button>
+    </div>
+    <div class="advice-box" id="babaAdvice"></div>
+  </div>
+
+  <!-- 距離コース切替 -->
+  <div class="section">
+    <div class="section-title">📏 距離コース別バイアス実測（ワンタップ絞り込み）</div>
+    <div class="tabs" id="distTabs">
+      <button class="tab active" data-dist="all" onclick="setDist('all')">全距離 (12R)</button>
+      <button class="tab" data-dist="900" onclick="setDist('900')">900m (3R)</button>
+      <button class="tab" data-dist="1400" onclick="setDist('1400')">1400m (7R)</button>
+      <button class="tab" data-dist="1500" onclick="setDist('1500')">1500m (1R)</button>
+      <button class="tab" data-dist="1600" onclick="setDist('1600')">1600m (1R)</button>
+    </div>
+    <div class="kpi-grid" id="kpiGrid"></div>
+    <div class="grid-2">
+      <div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;color:#e2e8f0;">🎯 4角通過順別 複勝率</div>
+        <div id="c4Bars"></div>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;color:#e2e8f0;">🧱 枠番区分別 複勝率</div>
+        <div id="wakuBars"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 前半vs後半 馬場変化 -->
+  <div class="section">
+    <div class="section-title">⏱️ 前半(1〜6R) vs 後半(7〜12R) 馬場トレンド変化</div>
+    <div class="compare-grid">
+      <div class="compare-card">
+        <h4>前半 1R〜6R（1-2R重 → 3-6R稍重）</h4>
+        <div>• <b>内(1-3枠)</b>：1-2-2 / 18（複勝率 <b>27.8%</b>）</div>
+        <div>• <b>中(4-6枠)</b>：4-1-2 / 30（複勝率 23.3%）</div>
+        <div>• <b>外(7-8枠)</b>：1-3-2 / 23（複勝率 26.1%）</div>
+        <div>• <b>4角1〜2番手</b>：5-3-2 / 13（複勝率 <b>76.9%</b>）</div>
+        <div>• <b>4角5番手以下</b>：1-0-1 / 47（複勝率 4.3%）※3Rのみ差し決着</div>
+      </div>
+      <div class="compare-card" style="border-color: rgba(245,197,66,0.5);">
+        <h4>後半 7R〜12R（全レース稍重・乾燥進行）</h4>
+        <div>• <b>内(1-3枠)</b>：3-3-1 / 18（複勝率 <b style="color:#f5c542;">38.9%</b> へ急上昇!）</div>
+        <div>• <b>中(4-6枠)</b>：2-3-1 / 27（複勝率 22.2%）</div>
+        <div>• <b>外(7-8枠)</b>：1-0-4 / 23（複勝率 21.7%）</div>
+        <div>• <b>4角1〜2番手</b>：6-2-3 / 13（<b style="color:#34d399;">6戦全勝・複勝率84.6%!!</b>）</div>
+        <div>• <b>4角5番手以下</b>：0-0-1 / 42（複勝率 <b style="color:#f87171;">2.4%</b>・絶望的）</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 道中捲り好走馬 -->
+  <div class="section">
+    <div class="section-title">🚀 道中捲り好走馬（初角→4角で3頭以上押し上げて馬券内）</div>
+    <div class="makuri-list" id="makuriList"></div>
+  </div>
+
+  <!-- 全12R上位3頭一覧 -->
+  <div class="section">
+    <div class="section-title">📋 レース別 上位3頭 実測結果（通過順・上がり3F）</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>R</th><th>距離/馬場</th><th>1着 (枠/通過/上)</th><th>2着 (枠/通過/上)</th><th>3着 (枠/通過/上)</th></tr>
+        </thead>
+        <tbody id="raceTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 翌日引き継ぎメモ -->
+  <div class="section">
+    <div class="section-title">📝 翌日チャット引き継ぎ用コピペメモ</div>
+    <pre class="memo-pre" id="memoText"></pre>
+  </div>
+</div>
+
+<div class="toast" id="toast">コピーしました！</div>
+
+<script>
+const DIST_DATA = {
+  all: {
+    races: 12, runners: 139,
+    c4: [
+      { label: '逃げ(1-2番手)', rec: '11-5-5 / 26', rate: 80.8, color: '#34d399' },
+      { label: '好位(3-4番手)', rec: '0-7-5 / 24', rate: 50.0, color: '#60a5fa' },
+      { label: '中団(5-7番手)', rec: '1-0-2 / 37', rate: 8.1, color: '#f5c542' },
+      { label: '後方(8番手〜)', rec: '0-0-0 / 52', rate: 0.0, color: '#f87171' }
+    ],
+    waku: [
+      { label: '内(1-3枠)', rec: '4-5-3 / 36', rate: 33.3, color: '#f5c542' },
+      { label: '中(4-6枠)', rec: '6-4-3 / 57', rate: 22.8, color: '#60a5fa' },
+      { label: '外(7-8枠)', rec: '2-3-6 / 46', rate: 23.9, color: '#c084fc' }
+    ],
+    kpis: [
+      { l: '4角1-2番手 複勝率', v: '80.8%', s: '11勝 / 12R (勝率42.3%)' },
+      { l: '4角4番手以内 連対', v: '23 / 24頭', s: '連対馬の95.8%が前4頭!' },
+      { l: '後方8番手〜 複勝率', v: '0.0%', s: '0-0-0 / 52頭 完全壊滅' },
+      { l: '内(1-3枠) 複勝率', v: '33.3%', s: '後半は38.9%へ加速' }
+    ]
+  },
+  900: {
+    races: 3, runners: 34,
+    c4: [
+      { label: '逃げ(1-2番手)', rec: '3-1-1 / 6', rate: 83.3, color: '#34d399' },
+      { label: '好位(3-4番手)', rec: '0-2-1 / 7', rate: 42.9, color: '#60a5fa' },
+      { label: '中団(5-7番手)', rec: '0-0-1 / 8', rate: 12.5, color: '#f5c542' },
+      { label: '後方(8番手〜)', rec: '0-0-0 / 13', rate: 0.0, color: '#f87171' }
+    ],
+    waku: [
+      { label: '内(1-3枠)', rec: '1-0-1 / 9', rate: 22.2, color: '#f5c542' },
+      { label: '中(4-6枠)', rec: '2-1-0 / 14', rate: 21.4, color: '#60a5fa' },
+      { label: '外(7-8枠)', rec: '0-2-2 / 11', rate: 36.4, color: '#c084fc' }
+    ],
+    kpis: [
+      { l: '4角1-2番手 勝率', v: '50.0%', s: '3戦3勝 (複勝率83.3%)' },
+      { l: '逃げ・好位 複勝率', v: '61.5%', s: '8 / 13頭が馬券内' },
+      { l: '後方8番手〜', v: '0.0%', s: '0-0-0 / 13頭' },
+      { l: '枠傾向(当日)', v: '中〜外先行◎', s: '地力先行馬が外からでも押し切り' }
+    ]
+  },
+  1400: {
+    races: 7, runners: 80,
+    c4: [
+      { label: '逃げ(1-2番手)', rec: '6-2-4 / 16', rate: 75.0, color: '#34d399' },
+      { label: '好位(3-4番手)', rec: '0-5-2 / 12', rate: 58.3, color: '#60a5fa' },
+      { label: '中団(5-7番手)', rec: '1-0-1 / 23', rate: 8.7, color: '#f5c542' },
+      { label: '後方(8番手〜)', rec: '0-0-0 / 29', rate: 0.0, color: '#f87171' }
+    ],
+    waku: [
+      { label: '内(1-3枠)', rec: '2-4-2 / 21', rate: 38.1, color: '#f5c542' },
+      { label: '中(4-6枠)', rec: '3-2-3 / 32', rate: 25.0, color: '#60a5fa' },
+      { label: '外(7-8枠)', rec: '2-1-2 / 27', rate: 18.5, color: '#c084fc' }
+    ],
+    kpis: [
+      { l: '内(1-3枠) 複勝率', v: '38.1%', s: '外枠(18.5%)の2倍超!!' },
+      { l: '4角1-2番手 複勝率', v: '75.0%', s: '7戦中6勝が前2頭' },
+      { l: '好位(3-4番手) 複勝率', v: '58.3%', s: '2着5回・相手筆頭' },
+      { l: '後方8番手〜', v: '0.0%', s: '0-0-0 / 29頭 完全消し' }
+    ]
+  },
+  1500: {
+    races: 1, runners: 13,
+    c4: [
+      { label: '逃げ(1-2番手)', rec: '1-1-0 / 2', rate: 100.0, color: '#34d399' },
+      { label: '好位(3-4番手)', rec: '0-0-1 / 2', rate: 50.0, color: '#60a5fa' },
+      { label: '中団(5-7番手)', rec: '0-0-0 / 4', rate: 0.0, color: '#f5c542' },
+      { label: '後方(8番手〜)', rec: '0-0-0 / 5', rate: 0.0, color: '#f87171' }
+    ],
+    waku: [
+      { label: '内(1-3枠)', rec: '0-1-0 / 3', rate: 33.3, color: '#f5c542' },
+      { label: '中(4-6枠)', rec: '1-0-0 / 6', rate: 16.7, color: '#60a5fa' },
+      { label: '外(7-8枠)', rec: '0-0-1 / 4', rate: 25.0, color: '#c084fc' }
+    ],
+    kpis: [
+      { l: '4角1-2番手', v: '100%', s: '1着④・2着②が完全前残り' },
+      { l: '差し馬(4-5着)', v: '届かず', s: '⑤④は上がり最速圏も3馬身差' },
+      { l: '1枠切れ込み罠', v: '7着敗退', s: '①キタノホウセキ4番手から失速' },
+      { l: '翌日への教訓', v: '前残り強', s: '通常差し利く距離でも今の馬場は前重視' }
+    ]
+  },
+  1600: {
+    races: 1, runners: 12,
+    c4: [
+      { label: '逃げ(1-2番手)', rec: '1-1-0 / 2', rate: 100.0, color: '#34d399' },
+      { label: '好位(3-4番手)', rec: '0-0-1 / 3', rate: 33.3, color: '#60a5fa' },
+      { label: '中団(5-7番手)', rec: '0-0-0 / 2', rate: 0.0, color: '#f5c542' },
+      { label: '後方(8番手〜)', rec: '0-0-0 / 5', rate: 0.0, color: '#f87171' }
+    ],
+    waku: [
+      { label: '内(1-3枠)', rec: '1-0-0 / 3', rate: 33.3, color: '#f5c542' },
+      { label: '中(4-6枠)', rec: '0-1-0 / 5', rate: 20.0, color: '#60a5fa' },
+      { label: '外(7-8枠)', rec: '0-0-1 / 4', rate: 25.0, color: '#c084fc' }
+    ],
+    kpis: [
+      { l: '4角1-2番手', v: '100%', s: '①ワタボウ＆⑤コーズブルー(7人気)粘り込み' },
+      { l: '好位(3-4番手)', v: '33.3%', s: '⑫ローノンバード4番手から3着' },
+      { l: '後方8番手〜', v: '0.0%', s: '0-0-0 / 5頭' },
+      { l: '枠順評価', v: '最内1枠V', s: 'フラット距離でもロスなし内先行が優位' }
+    ]
+  }
+};
+
+const BABA_SCENARIOS = {
+  actual: `<b>【当日実測まとめ：超前残り＆後半は強烈な内枠有利へシフト】</b>
+    <ul>
+      <li><b>脚質：</b>全12R中<b>11勝が4角1〜2番手</b>（複勝率80.8%）。4角8番手以下は<b>0-0-0/52（0.0%）</b>で差し追い込みは完全壊滅（唯一の例外は超ハイペース消耗戦の3R⑤アルティメットのみ）。</li>
+      <li><b>枠順：</b>1〜2R重から3R以降稍重へ乾くにつれ、<b>後半7〜12Rは内(1-3枠)複勝率38.9%</b>へ急加速。特に1400mは内38.1% vs 外18.5%と2倍以上の大差！</li>
+      <li><b>危険パターン：</b>1500mですら逃げ2頭がワンツー。後方一気型・調教好時計の追い込み馬（10R⑤、12R②）は届かず4〜5着止まりに注意。</li>
+    </ul>`,
+  dry: `<b>【翌日想定：乾燥（良馬場）シミュレーション】</b>
+    <ul>
+      <li><b>青森産海砂8.5cmの乾燥効果：</b>砂がさらにパサつき時計が掛かるため、外を回す距離ロスとスタミナ消耗が今日以上に拡大。<b>内(1〜3枠)×先行（4角3番手以内）の絶対優位</b>がさらに強まる想定。</li>
+      <li><b>距離別の狙い：</b>900mは<b>2・3枠の二の脚速い先行馬</b>最優先／1400mは<b>内枠の番手〜逃げ</b>一択／1500mもハイペースにならない限り前残り警戒（差しは3角までに4番手圏へ押し上げられる機動力型のみ）。</li>
+      <li><b>消し・割引基準：</b>4角7番手以降になりそうな純追い込み馬、外枠(7〜8枠)でテンの脚が遅い人気馬は思い切って評価ダウン。</li>
+    </ul>`,
+  wet: `<b>【翌日想定：水分増（重〜不良馬場）シミュレーション】</b>
+    <ul>
+      <li><b>脚抜きの良い高速決着へ：</b>1〜2R（重）で見られた通り、時計が速くなると外枠からスピードで押し切る先行馬（1R⑪、2R⑪）も通用しやすくなり、枠の有利不利はやや緩和。</li>
+      <li><b>依然として「前有利」は不変：</b>川崎のタイトな小回りでは道悪ほど逃げ・番手のスピードが止まらず、<b>4角1〜3番手の粘り込み</b>が本線。</li>
+      <li><b>狙い目：</b>スピード持続力のある逃げ・先行馬＋持ち時計上位馬。タフな差し馬は道悪のスピード比べで置かれやすいため割引。</li>
+    </ul>`
+};
+
+const MAKURI = [
+  { r: 3, dist: 1400, rank: 1, ub: 5, name: 'アルティメット', pop: '12人気(212.6倍)', move: '11-11-5-7 (3角で6頭抜き)', note: '前2頭が激流自滅した唯一の差し決着' },
+  { r: 5, dist: 900, rank: 3, ub: 11, name: 'ピーチマカロン', pop: '6人気(28.6倍)', move: '10-3-3 (向正面で7頭捲り)', note: '出負けから3角で一気に3番手へ押し上げ' },
+  { r: 8, dist: 1400, rank: 2, ub: 2, name: 'サウンドロックス', pop: '3人気(5.0倍)', move: '8-6-5-4 (内枠からジワリ進出)', note: '2枠の利を活かし4角4番手まで押し上げ' },
+  { r: 9, dist: 900, rank: 2, ub: 4, name: 'クリスタライズ', pop: '2人気(6.3倍)', move: '7-6-4 (4角4番手へ進出)', note: '笹川騎手の好判断で4角好位まで進出' }
+];
+
+const RACES = [
+  { r:1, d:1400, b:'重', top:[[7,6,'セイシンラージュ','1-1-1-1','39.8'],[11,8,'サラサガーデニア','6-6-4-4','39.4'],[1,1,'エストレヤドリーム','1-1-1-1','40.4']] },
+  { r:2, d:900, b:'重', top:[[1,1,'ラベンダーマカロン','2-1-1','38.1'],[11,8,'フロレシミエント','3-1-3','38.8'],[9,7,'フライエフェクト','6-5-5','38.3']] },
+  { r:3, d:1400, b:'稍', top:[[5,5,'アルティメット','11-11-5-7','40.6'],[3,3,'イモルテル','3-3-3-2','41.8'],[2,2,'キューティパエトン','1-1-1-1','43.1']] },
+  { r:4, d:1400, b:'稍', top:[[10,7,'コウジンヴンダー','1-1-1-1','41.1'],[8,6,'ジンガー','2-2-2-2','41.1'],[6,5,'シエルライズ','3-3-3-3','41.1']] },
+  { r:5, d:900, b:'稍', top:[[5,5,'ベストツッキー','1-1-1','37.6'],[12,8,'トラステッド','2-1-2','37.5'],[11,8,'ピーチマカロン','10-3-3','38.2']] },
+  { r:6, d:1400, b:'稍', top:[[8,6,'ポッドデスペア','1-1-1-1','39.9'],[3,3,'プレストマーヴェル','4-3-3-3','40.5'],[5,5,'タツノスペシャル','5-5-5-4','40.2']] },
+  { r:7, d:1400, b:'稍', top:[[10,7,'タントレーベル','1-2-1-1','40.2'],[3,3,'アイノシャンティー','3-3-4-3','40.3'],[5,5,'ポタリング','5-4-6-5','39.9']] },
+  { r:8, d:1400, b:'稍', top:[[1,1,'エリースノー','4-3-3-2','39.8'],[2,2,'サウンドロックス','8-6-5-4','39.8'],[8,7,'ゴーオールザウェイ','1-1-1-1','40.8']] },
+  { r:9, d:900, b:'稍', top:[[7,6,'モンゲースパイ','1-1-1','38.1'],[4,4,'クリスタライズ','7-6-4','37.6'],[1,1,'フォーティチュード','1-1-1','38.5']] },
+  { r:10, d:1500, b:'稍', top:[[4,4,'ヴィトーリアヘーザ','1-1-1-1','40.5'],[2,2,'リコータイフォン','1-1-1-1','40.9'],[10,7,'オーケーエンジェル','4-4-3-3','40.7']] },
+  { r:11, d:1600, b:'稍', top:[[1,1,'ワタボウ','3-3-2-2','40.9'],[5,5,'コーズブルー','1-1-1-1','42.3'],[12,8,'ローノンバード','5-5-5-4','41.6']] },
+  { r:12, d:1400, b:'稍', top:[[3,3,'ペッパーミル','2-2-2-2','39.4'],[5,5,'エンゲルリート','4-3-4-3','39.1'],[7,7,'バックビート','1-1-1-1','39.6']] }
+];
+
+const MEMO_STR = `【1/1(金) 川崎競馬トラックバイアス引き継ぎメモ】
+■馬場推移：1-2R重 → 3-12R稍重（乾燥進行で後半ほど内前バイアス強化）
+■全体脚質：4角1-2番手が11勝/12R（複勝率80.8%）、4角3-4番手複勝率50.0%。4角8番手以下は0-0-0/52（0.0%）で完全壊滅。
+■全体枠順：内(1-3枠)複勝率33.3%＞外23.9%＞中22.8%。特に後半7-12Rは内枠38.9%＆4角1-2番手6戦全勝（複84.6%）と超イン前！
+■距離別：
+・1400m(7R)：内(1-3枠)複38.1% vs 外18.5%（2倍超の差）。4角1-2番手6勝・複75.0%。
+・900m(3R)：4角1-2番手3戦全勝（複83.3%）。地力先行馬なら外枠も粘る。
+・1500m(1R)：通常差し利く距離も当日は逃げ2頭ワンツー（差し馬4-5着止まり）。
+・1600m(1R)：最内1枠先行V＆逃げ7人気2着と前残り決着。
+■翌日狙い：馬場乾燥が進めばさらに「内枠×4角3番手以内」絶対優位。差し馬は3角までに押し上げられる機動力型のみ評価。`;
+
+const DISCORD_STR = `📊 1/1(金) 川崎競馬 トラックバイアス分析ツール公開！
+🔥 全12R実測：4角1〜2番手が11勝（複勝率80.8%）＆4角8番手以下は0-0-0/52（0.0%）の超前残り！
+🧱 後半7〜12Rは乾燥進行で内(1-3枠)複勝率38.9%＆前2頭が6戦全勝（複84.6%）へ加速！
+👇 距離別グラフ・翌日馬場シミュレーションはこちら
+https://xiaoyemuzhihong37-boop.github.io/keiba/kawasaki_bias_20270101.html`;
+
+let curDist = 'all';
+function setBaba(mode) {
+  document.querySelectorAll('#babaTabs .tab').forEach(b => b.classList.toggle('active', b.dataset.baba === mode));
+  document.getElementById('babaAdvice').innerHTML = BABA_SCENARIOS[mode];
+}
+function renderBars(elId, items) {
+  document.getElementById(elId).innerHTML = items.map(x => `
+    <div class="bar-row">
+      <div class="bar-head"><span>${x.label}</span><span><b>${x.rate.toFixed(1)}%</b> <span style="color:#94a3b8;">(${x.rec})</span></span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.max(x.rate, 2)}%;background:${x.color};"></div></div>
+    </div>`).join('');
+}
+function setDist(d) {
+  curDist = d;
+  document.querySelectorAll('#distTabs .tab').forEach(b => b.classList.toggle('active', b.dataset.dist === d));
+  const data = DIST_DATA[d];
+  document.getElementById('kpiGrid').innerHTML = data.kpis.map(k => `
+    <div class="kpi"><div class="kpi-label">${k.l}</div><div class="kpi-val">${k.v}</div><div class="kpi-sub">${k.s}</div></div>`).join('');
+  renderBars('c4Bars', data.c4);
+  renderBars('wakuBars', data.waku);
+
+  const mFiltered = d === 'all' ? MAKURI : MAKURI.filter(m => String(m.dist) === d);
+  document.getElementById('makuriList').innerHTML = mFiltered.length
+    ? mFiltered.map(m => `<div class="makuri-item"><div><b>${m.r}R (${m.dist}m) ${m.rank}着 ⑦→</b> <b>${m.ub}番 ${m.name}</b> <span style="color:#f5c542;">${m.pop}</span></div><div style="color:#34d399;margin-top:2px;">通過：${m.move}</div><div style="color:#94a3b8;font-size:11.5px;">${m.note}</div></div>`.replace(' ⑦→','')).join('')
+    : '<div style="color:#94a3b8;font-size:12.5px;">この距離での道中捲り（3頭以上押し上げ）好走馬は該当なし（前残り決着）</div>';
+
+  const rFiltered = d === 'all' ? RACES : RACES.filter(x => String(x.d) === d);
+  document.getElementById('raceTableBody').innerHTML = rFiltered.map(x => `
+    <tr>
+      <td><b>${x.r}R</b></td>
+      <td>${x.d}m/${x.b}</td>
+      ${x.top.map(h => `<td><span class="waku w${h[1]}">${h[0]}</span><b>${h[2]}</b><br><span style="color:#94a3b8;font-size:11px;">${h[3]} (上${h[4]})</span></td>`).join('')}
+    </tr>`).join('');
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+function copyText(txt, label) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast(label)).catch(() => fallbackCopy(txt, label));
+  } else { fallbackCopy(txt, label); }
+}
+function fallbackCopy(txt, label) {
+  const ta = document.createElement('textarea');
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  document.execCommand('copy'); document.body.removeChild(ta);
+  showToast(label);
+}
+function copyDiscord() { copyText(DISCORD_STR, '💬 Discord投稿文をコピーしました！'); }
+function copyMemo() { copyText(MEMO_STR, '📋 翌日引き継ぎメモをコピーしました！'); }
+
+document.getElementById('memoText').textContent = MEMO_STR;
+setBaba('actual');
+setDist('all');
+</script>
+</body>
+</html>
