@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1/2(土) 園田競馬 トラックバイアス分析ツール</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-2: #263349;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #f43f5e;
+    --accent-soft: rgba(244, 63, 94, 0.16);
+    --gold: #f59e0b;
+    --emerald: #10b981;
+    --sky: #38bdf8;
+    --violet: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    padding-bottom: 48px;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 16px; }
+  .hero {
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #881337 100%);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px;
+    padding: 20px 22px;
+    margin-bottom: 16px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+  }
+  .hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+  .hero h1 { margin: 0; font-size: 1.35rem; letter-spacing: 0.02em; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .hero-sub { margin: 8px 0 0; color: #e2e8f0; font-size: 0.9rem; }
+  .tabs-bar {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .tab-btn:hover { color: var(--text); border-color: #64748b; }
+  .tab-btn.active-cond {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(244,63,94,0.35);
+  }
+  .tab-btn.active-dist {
+    background: var(--sky);
+    border-color: var(--sky);
+    color: #082f49;
+  }
+  .section-label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 10px 0 6px;
+    font-weight: 700;
+  }
+  .grid-kpi {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+  .kpi .k-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+  .kpi .k-val { font-size: 1.55rem; font-weight: 800; margin: 4px 0 2px; }
+  .kpi .k-sub { font-size: 0.78rem; color: #cbd5e1; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 1.02rem;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .bar-row { margin-bottom: 11px; }
+  .bar-head {
+    display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px;
+  }
+  .bar-track {
+    height: 12px; background: #0f172a; border-radius: 999px; overflow: hidden; border: 1px solid #334155;
+  }
+  .bar-fill {
+    height: 100%; border-radius: 999px; transition: width 0.35s ease;
+  }
+  .cond-box {
+    background: linear-gradient(135deg, rgba(244,63,94,0.12), rgba(56,189,248,0.08));
+    border: 1px solid rgba(244,63,94,0.35);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .cond-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 10px;
+  }
+  .mini-panel {
+    background: rgba(15,23,42,0.7);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 0.87rem;
+  }
+  .mini-panel h3 { margin: 0 0 6px; font-size: 0.9rem; }
+  .mini-panel ul { margin: 0; padding-left: 18px; }
+  .mini-panel li { margin-bottom: 4px; }
+  table {
+    width: 100%; border-collapse: collapse; font-size: 0.83rem;
+  }
+  th, td {
+    padding: 8px 8px; text-align: left; border-bottom: 1px solid var(--border);
+  }
+  th { color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .tbl-wrap { overflow-x: auto; }
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+  }
+  .p-gold { background: rgba(245,158,11,0.2); color: #fcd34d; }
+  .p-em { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+  .p-sky { background: rgba(56,189,248,0.2); color: #7dd3fc; }
+  .p-rose { background: rgba(244,63,94,0.2); color: #fda4af; }
+  .memo-pre {
+    background: #0b1120;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.82rem;
+    white-space: pre-wrap;
+    color: #e2e8f0;
+    margin: 0;
+  }
+  .copy-btn {
+    background: var(--emerald);
+    color: #022c22;
+    border: none;
+    border-radius: 9px;
+    padding: 8px 14px;
+    font-weight: 800;
+    font-size: 0.84rem;
+    cursor: pointer;
+  }
+  .copy-btn:hover { opacity: 0.92; }
+  .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .compare-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;
+  }
+  .mover-tag {
+    display: inline-block; font-size: 0.75rem; padding: 2px 7px; border-radius: 6px;
+    background: rgba(167,139,250,0.2); color: #ddd6fe; font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-top">
+      <h1>🏇 2027/1/2(土) 園田競馬 トラックバイアス分析ツール</h1>
+      <span class="badge">☀️ 晴・ダート良｜全12R実測検算済</span>
+    </div>
+    <p class="hero-sub">1周1,051m・直線213m・向正面の上り坂を踏まえた全12R完全集計。馬場想定と距離タブを切り替えて翌開催日の攻略にそのまま使えます。</p>
+  </div>
+
+  <div class="section-label">① 馬場状態・翌日想定シチュエーション切替</div>
+  <div class="tabs-bar" id="condTabs">
+    <button class="tab-btn active-cond" data-cond="actual">☀️ 1/2実測：ダート良（基本）</button>
+    <button class="tab-btn" data-cond="dry">🏜️ 翌日想定：乾燥良（パサパサ）</button>
+    <button class="tab-btn" data-cond="wet">🌧️ 翌日想定：雨悪化（稍重〜不良）</button>
+  </div>
+
+  <div class="cond-box" id="condBox"></div>
+
+  <div class="section-label">② 距離コース別フィルタ（全KPI・グラフ・レース結果が連動）</div>
+  <div class="tabs-bar" id="distTabs">
+    <button class="tab-btn active-dist" data-dist="all">全距離（12R）</button>
+    <button class="tab-btn" data-dist="820">820m（2R）</button>
+    <button class="tab-btn" data-dist="1230">1230m（4R）</button>
+    <button class="tab-btn" data-dist="1400">1400m（5R）</button>
+    <button class="tab-btn" data-dist="1870">1870m（1R）</button>
+  </div>
+
+  <div class="grid-kpi" id="kpiGrid"></div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>🧭 4角通過順別 勝率・複勝率</h2>
+      <div id="c4Chart"></div>
+    </div>
+    <div class="card">
+      <h2>🎯 枠番区分別 勝率・複勝率</h2>
+      <div id="wakuChart"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>⏱️ 前半(1〜6R) vs 後半(7〜12R) 馬場変化トレンド</h2>
+    <div class="compare-grid" id="halfCompare"></div>
+  </div>
+
+  <div class="card">
+    <h2>⚡ 3角早め進出・道中捲り好走馬ピックアップ（馬券内）</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>R</th><th>距離</th><th>馬番・馬名</th><th>着順(人気)</th><th>通過順(1-2-3-4角)</th><th>上がり</th><th>捲り幅</th></tr>
+        </thead>
+        <tbody id="moverBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📋 距離別レース結果一覧（1〜3着・通過順・枠番）</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>R</th><th>距離</th><th>1着（枠・4角・人気）</th><th>2着（枠・4角・人気）</th><th>3着（枠・4角・人気）</th><th>展開メモ</th></tr>
+        </thead>
+        <tbody id="raceBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="flex-between" style="margin-bottom:10px;">
+      <h2 style="margin:0;">📎 翌日チャット引き継ぎ用コピペメモ</h2>
+      <button class="copy-btn" id="copyBtn">📋 ワンタップコピー</button>
+    </div>
+    <pre class="memo-pre" id="memoText"></pre>
+  </div>
+</div>
+
+<script>
+const RACES = [
+  { r:1, dist:1400, name:'三羊開泰賞C3二', horses:12, memo:'前残り決着・上位3頭すべて4角3番手以内',
+    top3:[
+      {num:7,waku:6,name:'カットバック',pop:1,c:'1-1-1-1',c1:1,c4:1,agari:42.0},
+      {num:3,waku:3,name:'メイショウイッカク',pop:2,c:'1-1-1-1',c1:1,c4:1,agari:42.3},
+      {num:10,waku:7,name:'メイショウガッツ',pop:3,c:'4-4-3-3',c1:4,c4:3,agari:41.5}
+    ],
+    all: [
+      {w:6,c4:1,rk:1},{w:3,c4:1,rk:2},{w:7,c4:3,rk:3},{w:7,c4:7,rk:4},{w:8,c4:5,rk:5},{w:4,c4:4,rk:6},
+      {w:5,c4:5,rk:7},{w:2,c4:8,rk:8},{w:6,c4:8,rk:9},{w:8,c4:10,rk:10},{w:1,c4:11,rk:11},{w:5,c4:11,rk:12}
+    ]
+  },
+  { r:2, dist:1230, name:'3歳未勝利二', horses:11, memo:'1枠1番逃げ切り5馬身差。2-3着は3角から進出',
+    top3:[
+      {num:1,waku:1,name:'パンチャギ',pop:3,c:'1-1-1-1',c1:1,c4:1,agari:40.8},
+      {num:8,waku:6,name:'サウンドジーク',pop:1,c:'6-5-3-3',c1:6,c4:3,agari:41.2},
+      {num:3,waku:3,name:'アウローラボルト',pop:10,c:'8-8-6-5',c1:8,c4:5,agari:40.6}
+    ],
+    all: [
+      {w:1,c4:1,rk:1},{w:6,c4:3,rk:2},{w:3,c4:5,rk:3},{w:2,c4:5,rk:4},{w:5,c4:2,rk:5},{w:8,c4:7,rk:6},
+      {w:8,c4:9,rk:7},{w:4,c4:3,rk:8},{w:6,c4:9,rk:9},{w:7,c4:11,rk:10},{w:5,c4:7,rk:11}
+    ]
+  },
+  { r:3, dist:1230, name:'3歳未勝利一', horses:12, memo:'中枠逃げ切り＆4角2番手勢が上位独占',
+    top3:[
+      {num:7,waku:6,name:'ミスサブリナ',pop:2,c:'1-1-1-1',c1:1,c4:1,agari:39.7},
+      {num:12,waku:8,name:'シビックタルマイン',pop:3,c:'3-3-3-2',c1:3,c4:2,agari:40.0},
+      {num:4,waku:4,name:'ポワソンドール',pop:4,c:'5-4-4-2',c1:5,c4:2,agari:40.0}
+    ],
+    all: [
+      {w:6,c4:1,rk:1},{w:8,c4:2,rk:2},{w:4,c4:2,rk:3},{w:6,c4:2,rk:4},{w:5,c4:6,rk:5},{w:7,c4:7,rk:6},
+      {w:2,c4:7,rk:7},{w:3,c4:2,rk:8},{w:7,c4:9,rk:9},{w:5,c4:11,rk:10},{w:8,c4:9,rk:11},{w:1,c4:12,rk:12}
+    ]
+  },
+  { r:4, dist:1400, name:'タイゲタ賞C3一', horses:12, memo:'外枠8枠から先行押し切り。3着は4角8番手差し',
+    top3:[
+      {num:11,waku:8,name:'ユナピンクゴールド',pop:2,c:'2-2-1-1',c1:2,c4:1,agari:40.2},
+      {num:9,waku:7,name:'イーグルチョイス',pop:1,c:'3-4-3-2',c1:3,c4:2,agari:40.5},
+      {num:3,waku:3,name:'ミヤジマミコ',pop:6,c:'9-9-10-8',c1:9,c4:8,agari:40.3}
+    ],
+    all: [
+      {w:8,c4:1,rk:1},{w:7,c4:2,rk:2},{w:3,c4:8,rk:3},{w:6,c4:7,rk:4},{w:7,c4:5,rk:5},{w:1,c4:2,rk:6},
+      {w:2,c4:5,rk:7},{w:5,c4:10,rk:8},{w:5,c4:4,rk:9},{w:8,c4:10,rk:10},{w:6,c4:12,rk:11},{w:4,c4:8,rk:12}
+    ]
+  },
+  { r:5, dist:1230, name:'エレクトラ賞C3', horses:12, memo:'3角8番手→4角3番手の豪快捲りV！波乱決着',
+    top3:[
+      {num:3,waku:3,name:'ステップアイ',pop:4,c:'8-8-8-3',c1:8,c4:3,agari:40.0},
+      {num:11,waku:8,name:'テイケイリノ',pop:6,c:'3-2-2-3',c1:3,c4:3,agari:40.5},
+      {num:5,waku:5,name:'エイシンジコクテン',pop:3,c:'4-4-2-1',c1:4,c4:1,agari:40.6}
+    ],
+    all: [
+      {w:3,c4:3,rk:1},{w:8,c4:3,rk:2},{w:5,c4:1,rk:3},{w:4,c4:10,rk:4},{w:2,c4:3,rk:5},{w:5,c4:3,rk:6},
+      {w:7,c4:7,rk:7},{w:6,c4:7,rk:8},{w:1,c4:1,rk:9},{w:7,c4:10,rk:10},{w:6,c4:7,rk:11},{w:8,c4:12,rk:12}
+    ]
+  },
+  { r:6, dist:820, name:'C2 4歳以上', horses:12, memo:'中〜外枠の先行決着。4角3番手以内で完全決着',
+    top3:[
+      {num:6,waku:5,name:'ククナジンク',pop:2,c:'1-1',c1:1,c4:1,agari:36.8},
+      {num:10,waku:7,name:'ラベンサラ',pop:4,c:'3-3',c1:3,c4:3,agari:36.7},
+      {num:8,waku:6,name:'アウセンザイター',pop:1,c:'1-1',c1:1,c4:1,agari:37.1}
+    ],
+    all: [
+      {w:5,c4:1,rk:1},{w:7,c4:3,rk:2},{w:6,c4:1,rk:3},{w:4,c4:6,rk:4},{w:1,c4:3,rk:5},{w:5,c4:6,rk:6},
+      {w:6,c4:8,rk:7},{w:3,c4:5,rk:8},{w:8,c4:9,rk:9},{w:2,c4:11,rk:10},{w:8,c4:11,rk:11},{w:7,c4:9,rk:12}
+    ]
+  },
+  { r:7, dist:1400, name:'C2二 4歳以上', horses:12, memo:'中枠逃げ圧勝7馬身差。2-3着は3角捲り進出組',
+    top3:[
+      {num:8,waku:6,name:'タマゴ',pop:1,c:'1-1-1-1',c1:1,c4:1,agari:40.8},
+      {num:6,waku:5,name:'フレイムフォース',pop:5,c:'5-7-2-3',c1:5,c4:3,agari:41.3},
+      {num:12,waku:8,name:'ナムラデュラン',pop:6,c:'8-7-4-4',c1:8,c4:4,agari:41.0}
+    ],
+    all: [
+      {w:6,c4:1,rk:1},{w:5,c4:3,rk:2},{w:8,c4:4,rk:3},{w:3,c4:2,rk:4},{w:7,c4:7,rk:5},{w:5,c4:5,rk:6},
+      {w:4,c4:10,rk:7},{w:6,c4:7,rk:8},{w:2,c4:9,rk:9},{w:1,c4:5,rk:10},{w:7,c4:12,rk:11},{w:8,c4:10,rk:12}
+    ]
+  },
+  { r:8, dist:1400, name:'楽天で賞C2一', horses:12, memo:'前傾激流で最後方4角7番手から39.7大捲りV！',
+    top3:[
+      {num:8,waku:6,name:'エイシンジザイテン',pop:3,c:'12-12-11-7',c1:12,c4:7,agari:39.7},
+      {num:10,waku:7,name:'エイユーマックス',pop:2,c:'1-3-1-1',c1:1,c4:1,agari:41.6},
+      {num:6,waku:5,name:'アウローラルミエル',pop:8,c:'8-8-4-3',c1:8,c4:3,agari:41.1}
+    ],
+    all: [
+      {w:6,c4:7,rk:1},{w:7,c4:1,rk:2},{w:5,c4:3,rk:3},{w:2,c4:1,rk:4},{w:5,c4:7,rk:5},{w:8,c4:6,rk:6},
+      {w:6,c4:7,rk:7},{w:7,c4:3,rk:8},{w:1,c4:7,rk:9},{w:4,c4:5,rk:10},{w:3,c4:11,rk:11},{w:8,c4:12,rk:12}
+    ]
+  },
+  { r:9, dist:1400, name:'田口貫太来場記念3歳OP', horses:12, memo:'ハイペースで3角2番手進出V。2-3着は4角5-6番手差し',
+    top3:[
+      {num:3,waku:3,name:'オリザレコルト',pop:1,c:'5-5-2-2',c1:5,c4:2,agari:40.0},
+      {num:5,waku:5,name:'タイムリミット',pop:9,c:'8-7-11-6',c1:8,c4:6,agari:40.6},
+      {num:11,waku:8,name:'シンティランテ',pop:10,c:'10-9-9-5',c1:10,c4:5,agari:40.4}
+    ],
+    all: [
+      {w:3,c4:2,rk:1},{w:5,c4:6,rk:2},{w:8,c4:5,rk:3},{w:5,c4:1,rk:4},{w:1,c4:3,rk:5},{w:7,c4:3,rk:6},
+      {w:4,c4:6,rk:7},{w:2,c4:10,rk:8},{w:7,c4:11,rk:9},{w:6,c4:6,rk:10},{w:8,c4:6,rk:11},{w:6,c4:12,rk:12}
+    ]
+  },
+  { r:10, dist:820, name:'岩田康誠来場記念B1B2', horses:11, memo:'中〜外枠の超スピード決着。4角3番手以内ワンツースリー',
+    top3:[
+      {num:8,waku:6,name:'スマッシュヒット',pop:1,c:'1-1',c1:1,c4:1,agari:36.0},
+      {num:10,waku:7,name:'ゴッドアマベル',pop:4,c:'1-1',c1:1,c4:1,agari:36.0},
+      {num:11,waku:8,name:'ジェイエルバース',pop:2,c:'3-3',c1:3,c4:3,agari:35.8}
+    ],
+    all: [
+      {w:6,c4:1,rk:1},{w:7,c4:1,rk:2},{w:8,c4:3,rk:3},{w:5,c4:7,rk:4},{w:6,c4:8,rk:5},{w:3,c4:5,rk:6},
+      {w:5,c4:8,rk:7},{w:2,c4:5,rk:8},{w:1,c4:3,rk:9},{w:4,c4:10,rk:10},{w:7,c4:11,rk:11}
+    ]
+  },
+  { r:11, dist:1870, name:'新春賞(重賞)', horses:8, memo:'中枠逃げ切り完勝。4角3番手以内が馬券内独占',
+    top3:[
+      {num:6,waku:6,name:'マルカイグアス',pop:2,c:'1-1-1-1',c1:1,c4:1,agari:39.5},
+      {num:3,waku:3,name:'タガノエスコート',pop:5,c:'4-4-3-2',c1:4,c4:2,agari:39.5},
+      {num:2,waku:2,name:'ゴッドフェンサー',pop:1,c:'4-4-5-3',c1:4,c4:3,agari:39.7}
+    ],
+    all: [
+      {w:6,c4:1,rk:1},{w:3,c4:2,rk:2},{w:2,c4:3,rk:3},{w:4,c4:7,rk:4},{w:1,c4:6,rk:5},{w:8,c4:3,rk:6},
+      {w:5,c4:3,rk:7},{w:7,c4:8,rk:8}
+    ]
+  },
+  { r:12, dist:1230, name:'C1 4歳以上特別', horses:11, memo:'先行激流を好位差しV。2-3着も中団〜後方差しが届く',
+    top3:[
+      {num:7,waku:6,name:'シャナオウ',pop:3,c:'4-4-3-3',c1:4,c4:3,agari:38.9},
+      {num:9,waku:7,name:'バルデラマ',pop:5,c:'7-7-7-4',c1:7,c4:4,agari:39.2},
+      {num:4,waku:4,name:'リオンセーラス',pop:7,c:'9-9-9-7',c1:9,c4:7,agari:38.9}
+    ],
+    all: [
+      {w:6,c4:3,rk:1},{w:7,c4:4,rk:2},{w:4,c4:7,rk:3},{w:7,c4:1,rk:4},{w:3,c4:10,rk:5},{w:1,c4:4,rk:6},
+      {w:6,c4:4,rk:7},{w:2,c4:7,rk:8},{w:8,c4:1,rk:9},{w:8,c4:7,rk:10},{w:5,c4:11,rk:11}
+    ]
+  }
+];
+
+const COND_INFO = {
+  actual: {
+    title: '☀️ 1/2(土) 実測馬場：ダート良（中枠無双 × 前残り基本＆後半差し浮上）',
+    summary: '全体では「4角1番手」が勝率44.4%・複勝率72.2%と圧倒的な前有利ベース。ただし後半(7〜12R)は乾燥＆前傾ペース増により、3〜4角から外を捲る差し馬の台頭（8R 12番手→1着、9R・12R中団〜後方2-3着）が顕著に出ました。枠順は中枠(4〜6枠)が12戦中8勝と圧倒的！',
+    aim: [
+      '中枠(4〜6枠)の先行〜3角早め進出タイプ（8勝・複勝率28.1%トップ）',
+      '820mは中〜外枠(5〜8枠)のテンの速い馬に完全固定（内枠1〜3枠は0/6馬券外）',
+      '1400m・1230mのハイペース想定戦は3〜4角で押し上げられる捲り差し穴'
+    ],
+    danger: [
+      '820mの内枠(1〜3枠)人気馬（被されて進路なし・当日馬券内ゼロ）',
+      '1400m・1230mで同型多数なのに単騎前提で買われる逃げ人気馬（後半戦で軒並み失速）',
+      '4角7番手以下で3角までに動けない直線オンリー追い込み馬（複勝率4.9%）'
+    ]
+  },
+  dry: {
+    title: '🏜️ 翌日想定：乾燥良（パサパサ馬場・スタミナ＆外砂軽め傾向強化）',
+    summary: '晴れ続きで砂がさらに乾くと、向正面の上り坂で消耗しやすく「前半の逃げ激流→後半失速」のパターンがさらに増えます。1/2後半(7〜12R)に見えた『中〜外枠の好位差し・3角早め進出』が最もハマる馬場になります。',
+    aim: [
+      '中〜外枠(5〜8枠)から砂を被らず運べる好位先行・捲りタイプ',
+      '1400m・1870mは向正面〜3角で長く脚を使える持続力型（上がり40秒台前半）',
+      '1230mは内のポケットで脚を溜められる馬か、外から被せる好位馬'
+    ],
+    danger: [
+      '内枠(1〜2枠)でテンに遅い先行馬（砂を被ってズルズル後退リスク大）',
+      '距離延長の単調な逃げ馬（乾いた良馬場の上り坂で止まりやすい）',
+      '大幅プラス体重(+6kg以上)の休み明け馬（良馬場はスタミナ消耗が激しい）'
+    ]
+  },
+  wet: {
+    title: '🌧️ 翌日想定：雨悪化（稍重〜不良・スピード＆イン前残り極端化）',
+    summary: '雨が降って脚抜きが良くなると、1/2前半(1〜6R)のような『4角先頭＝そのまま押し切り』の超・前有利へ急シフトします。時計が速くなり外を回すロスが致命傷になるため、内〜中枠のスピード逃げ・番手馬の評価を大幅アップ！',
+    aim: [
+      '内〜中枠(1〜6枠)のスピード逃げ・2番手確保できる馬（4角1〜2番手最優先）',
+      '1230m・1700mは内枠(1〜3枠)の逃げ先行馬が激アツ（外枠先行はロス大）',
+      '820mは持ち時計49〜50秒台のスピード絶対値上位馬で素直に決着'
+    ],
+    danger: [
+      '1/2後半(8R・9R・12R)の差し決着に引っ張られて買う後方待機馬',
+      '大外枠から3〜4角で外をブン回す捲り馬（脚抜き良い馬場は前が止まらない）',
+      '持ち時計が遅いパワー特化・ジリ脚タイプ'
+    ]
+  }
+};
+
+let activeCond = 'actual';
+let activeDist = 'all';
+
+function getZone(w) {
+  if (w <= 3) return '内枠(1-3枠)';
+  if (w <= 6) return '中枠(4-6枠)';
+  return '外枠(7-8枠)';
+}
+function getC4Cat(c4) {
+  if (c4 === 1) return '逃げ(4角1番手)';
+  if (c4 <= 3) return '先行(4角2-3番手)';
+  if (c4 <= 6) return '中団(4角4-6番手)';
+  return '後方(4角7番手以下)';
+}
+
+function renderCond() {
+  const c = COND_INFO[activeCond];
+  document.getElementById('condBox').innerHTML = `
+    <div style="font-weight:800;font-size:1rem;margin-bottom:6px;">${c.title}</div>
+    <div style="font-size:0.88rem;color:#e2e8f0;">${c.summary}</div>
+    <div class="cond-grid">
+      <div class="mini-panel">
+        <h3 style="color:#6ee7b7;">🔥 狙い目パターン</h3>
+        <ul>${c.aim.map(x => `<li>${x}</li>`).join('')}</ul>
+      </div>
+      <div class="mini-panel">
+        <h3 style="color:#fda4af;">⚠️ 危険・割引パターン</h3>
+        <ul>${c.danger.map(x => `<li>${x}</li>`).join('')}</ul>
+      </div>
+    </div>
+  `;
+}
+
+function renderMain() {
+  const filtered = activeDist === 'all' ? RACES : RACES.filter(x => String(x.dist) === activeDist);
+  const runners = filtered.flatMap(r => r.all.map(a => ({ ...a, r: r.r, dist: r.dist })));
+  const totalR = filtered.length;
+  const winners = runners.filter(x => x.rk === 1);
+  const in3 = runners.filter(x => x.rk <= 3);
+
+  const c4FrontWin = winners.filter(x => x.c4 <= 3).length;
+  const c4LeadWin = winners.filter(x => x.c4 === 1).length;
+  const midWakuWin = winners.filter(x => x.w >= 4 && x.w <= 6).length;
+  const in3Front = in3.filter(x => x.c4 <= 3).length;
+
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi">
+      <div class="k-label">対象レース数 / 完走延べ頭数</div>
+      <div class="k-val" style="color:var(--sky);">${totalR}R <span style="font-size:0.95rem;color:var(--muted);">(${runners.length}頭)</span></div>
+      <div class="k-sub">晴・ダート良 実測集計</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">4角先頭(1番手)の勝率</div>
+      <div class="k-val" style="color:var(--gold);">${c4LeadWin}/${totalR}勝</div>
+      <div class="k-sub">4角3番手以内で ${c4FrontWin}/${totalR}勝 (${(c4FrontWin/totalR*100).toFixed(1)}%)</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">馬券内(1〜3着)の先行占有率</div>
+      <div class="k-val" style="color:var(--emerald);">${(in3Front/in3.length*100).toFixed(1)}%</div>
+      <div class="k-sub">4角3番手以内 ${in3Front}/${in3.length}頭</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">中枠(4〜6枠)の勝利シェア</div>
+      <div class="k-val" style="color:var(--accent);">${midWakuWin}/${totalR}勝</div>
+      <div class="k-sub">勝率 ${(midWakuWin/totalR*100).toFixed(1)}%（当日最強ゾーン）</div>
+    </div>
+  `;
+
+  const c4Cats = ['逃げ(4角1番手)', '先行(4角2-3番手)', '中団(4角4-6番手)', '後方(4角7番手以下)'];
+  const c4Colors = ['#f59e0b', '#10b981', '#38bdf8', '#a78bfa'];
+  document.getElementById('c4Chart').innerHTML = c4Cats.map((cat, idx) => {
+    const grp = runners.filter(x => getC4Cat(x.c4) === cat);
+    const w = grp.filter(x => x.rk === 1).length;
+    const p = grp.filter(x => x.rk <= 3).length;
+    const pr = grp.length ? (p / grp.length * 100) : 0;
+    const wr = grp.length ? (w / grp.length * 100) : 0;
+    return `
+      <div class="bar-row">
+        <div class="bar-head">
+          <span><strong>${cat}</strong>（${grp.length}頭）</span>
+          <span>勝${w} (${wr.toFixed(1)}%) ／ 複${p} (<strong>${pr.toFixed(1)}%</strong>)</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.min(pr,100)}%;background:${c4Colors[idx]};"></div></div>
+      </div>
+    `;
+  }).join('');
+
+  const zCats = ['内枠(1-3枠)', '中枠(4-6枠)', '外枠(7-8枠)'];
+  const zColors = ['#38bdf8', '#f43f5e', '#f59e0b'];
+  document.getElementById('wakuChart').innerHTML = zCats.map((z, idx) => {
+    const grp = runners.filter(x => getZone(x.w) === z);
+    const w = grp.filter(x => x.rk === 1).length;
+    const p = grp.filter(x => x.rk <= 3).length;
+    const pr = grp.length ? (p / grp.length * 100) : 0;
+    const wr = grp.length ? (w / grp.length * 100) : 0;
+    return `
+      <div class="bar-row">
+        <div class="bar-head">
+          <span><strong>${z}</strong>（${grp.length}頭）</span>
+          <span>勝${w} (${wr.toFixed(1)}%) ／ 複${p} (<strong>${pr.toFixed(1)}%</strong>)</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.min(pr*2.2,100)}%;background:${zColors[idx]};"></div></div>
+      </div>
+    `;
+  }).join('');
+
+  // Half comparison (always full 12R context)
+  const firstHalf = RACES.filter(x => x.r <= 6).flatMap(r => r.all);
+  const secondHalf = RACES.filter(x => x.r >= 7).flatMap(r => r.all);
+  function halfSummary(arr, label) {
+    const in3Arr = arr.filter(x => x.rk <= 3);
+    const w1 = in3Arr.filter(x => x.rk === 1 && x.c4 === 1).length;
+    const front3 = in3Arr.filter(x => x.c4 <= 3).length;
+    const back3 = in3Arr.filter(x => x.c4 >= 4).length;
+    const midW = in3Arr.filter(x => x.rk === 1 && x.w >= 4 && x.w <= 6).length;
+    return `
+      <div class="mini-panel">
+        <h3 style="color:var(--sky);">${label}</h3>
+        <div style="font-size:0.86rem;">
+          ・4角1番手勝利：<strong>${w1}/6勝</strong><br>
+          ・馬券内の4角3番手以内：<strong>${front3}/18頭</strong>（${(front3/18*100).toFixed(1)}%）<br>
+          ・馬券内の4角4番手以下（差し）：<strong>${back3}/18頭</strong>（${(back3/18*100).toFixed(1)}%）<br>
+          ・中枠(4〜6枠)勝利：<strong>${midW}/6勝</strong>
+        </div>
+      </div>
+    `;
+  }
+  document.getElementById('halfCompare').innerHTML =
+    halfSummary(firstHalf, '🌅 前半(1〜6R)：超・前残り＆逃げ圧倒') +
+    halfSummary(secondHalf, '🌇 後半(7〜12R)：中枠無双＆捲り差し急増（4角4番手以下6頭）');
+
+  // Movers table
+  const movers = [];
+  filtered.forEach(r => {
+    r.top3.forEach((h, idx) => {
+      if ((h.c1 - h.c4 >= 2) || (h.c1 >= 5 && r.dist !== 820)) {
+        movers.push({ r: r.r, dist: r.dist, rk: idx+1, ...h, gain: h.c1 - h.c4 });
+      }
+    });
+  });
+  document.getElementById('moverBody').innerHTML = movers.length ? movers.map(m => `
+    <tr>
+      <td><strong>${m.r}R</strong></td>
+      <td>${m.dist}m</td>
+      <td>${m.num} ${m.name}</td>
+      <td><span class="pill ${m.rk===1?'p-gold':m.rk===2?'p-sky':'p-em'}">${m.rk}着</span> (${m.pop}人気)</td>
+      <td>${m.c}</td>
+      <td>${m.agari.toFixed(1)}</td>
+      <td><span class="mover-tag">1角${m.c1}→4角${m.c4} (+${m.gain})</span></td>
+    </tr>
+  `).join('') : '<tr><td colspan="7" style="color:var(--muted);">この距離区分では該当する道中捲り好走馬なし（超前傾・スピード決着）</td></tr>';
+
+  // Race list
+  document.getElementById('raceBody').innerHTML = filtered.map(r => {
+    const f = (h) => `<strong>${h.num}${h.name}</strong><br><span style="color:var(--muted);">${h.waku}枠｜4角${h.c4}｜${h.pop}人気</span>`;
+    return `
+      <tr>
+        <td><strong>${r.r}R</strong></td>
+        <td>${r.dist}m</td>
+        <td>${f(r.top3[0])}</td>
+        <td>${f(r.top3[1])}</td>
+        <td>${f(r.top3[2])}</td>
+        <td style="color:#cbd5e1;">${r.memo}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+const MEMO = `【前日トラックバイアス引き継ぎメモ｜2027/1/2(土) 園田・晴・ダート良（全12R）】
+■ 全体傾向
+・4角1番手：勝率44.4%・複勝率72.2%（8勝/12R）と前有利ベース。4角3番手以内で11勝・馬券内28/36頭(77.8%)。
+・枠順は中枠(4〜6枠)が8勝（複勝率28.1%）と圧倒的！外枠(7〜8枠)も複勝率27.3%(12頭)でヒモ安定、内枠(1〜3枠)は3勝・複勝率22.2%。
+■ 前半→後半の変化
+・前半(1〜6R)：4角1番手が5勝、4角3番手以内が16/18頭と超・前残り。
+・後半(7〜12R)：中枠が5勝＆4角4番手以下が6/18頭へ急増（8R最後方4角7番手V、9R・12R中団差し2-3着）。ペースが流れれば3〜4角捲り差しがしっかり届く良馬場。
+■ 距離別ポイント
+・820m(2R)：中〜外枠(5〜8枠)＆4角3番手以内で完全決着（内枠1〜3枠は馬券内0）。
+・1230m(4R)：中枠2勝・内枠2勝。基本先行有利も、ハイペース戦(5R・12R)は3〜4角進出の差しが決まる。
+・1400m(5R)：中枠3勝・4角1番手3勝。後半は捲り差し激増（8R・9R）。
+・1870m(1R)：中枠逃げ切り＋内枠好位2-3着で4角3番手以内が独占。`;
+
+document.getElementById('memoText').textContent = MEMO;
+document.getElementById('copyBtn').addEventListener('click', () => {
+  navigator.clipboard.writeText(MEMO).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✅ コピーしました！';
+    setTimeout(() => btn.textContent = '📋 ワンタップコピー', 2000);
+  });
+});
+
+document.getElementById('condTabs').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  activeCond = b.dataset.cond;
+  document.querySelectorAll('#condTabs .tab-btn').forEach(x => x.classList.remove('active-cond'));
+  b.classList.add('active-cond');
+  renderCond();
+});
+
+document.getElementById('distTabs').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  activeDist = b.dataset.dist;
+  document.querySelectorAll('#distTabs .tab-btn').forEach(x => x.classList.remove('active-dist'));
+  b.classList.add('active-dist');
+  renderMain();
+});
+
+renderCond();
+renderMain();
+</script>
+</body>
+</html>
