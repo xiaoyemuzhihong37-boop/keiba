@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>1/2(土) 川崎競馬 トラックバイアス分析ツール｜ダート稍重・全12R実測</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* スマホ上部ノッチ・下部ホームバー余白対応 */
+    body {
+      padding-top: calc(env(safe-area-inset-top, 12px) + 12px);
+      padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 24px);
+    }
+    /* スムーズなバーアニメーション */
+    .bar-fill {
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* 横スクロールテーブルのスクロールバー装飾 */
+    .table-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: #0f172a;
+      border-radius: 9999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 antialiased selection:bg-rose-500/30 selection:text-rose-200">
+  <div class="max-w-5xl mx-auto px-3 sm:px-5 space-y-4">
+
+    <!-- ヘッダーセクション -->
+    <header class="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-rose-950/70 border border-slate-700/80 p-4 sm:p-6 shadow-xl">
+      <div class="flex flex-wrap items-center gap-2 mb-2.5">
+        <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">川崎競馬 実測バイアス</span>
+        <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40">2027/01/02(土) 全12R</span>
+        <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">晴 / ダート稍重・砂厚8.5cm</span>
+      </div>
+      <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">
+        🏇 川崎競馬 トラックバイアス分析ツール
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-400 mt-1">
+        1周1200m・直線300m・青森産海砂8.5cm｜全12R実測値 ＆ 1/3(日)想定馬場シミュレーション
+      </p>
+
+      <!-- ワンタップコピーボタン群 -->
+      <div class="flex flex-wrap gap-2.5 mt-4">
+        <button
+          type="button"
+          onclick="copyDiscord()"
+          class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white text-xs sm:text-sm font-bold shadow-md transition"
+        >
+          <span>💬 Discord投稿文をコピー</span>
+        </button>
+        <button
+          type="button"
+          onclick="copyMemo()"
+          class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 text-xs sm:text-sm font-bold shadow-md transition"
+        >
+          <span>📋 翌日チャット引き継ぎメモをコピー</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 馬場状態シナリオ切替セクション -->
+    <section class="rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-5 shadow-lg">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="text-lg">🌦️</span>
+        <h2 class="text-sm sm:text-base font-extrabold text-slate-100">馬場状態シナリオ切替（当日実測 ⇄ 翌日想定）</h2>
+      </div>
+      <div class="flex flex-wrap gap-2 mb-3" id="goingTabs">
+        <button
+          type="button"
+          data-going="today"
+          onclick="setGoing('today', this)"
+          class="going-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-sky-500 text-slate-950 border-sky-400"
+        >
+          📊 1/2(土) 実測：ダート稍重
+        </button>
+        <button
+          type="button"
+          data-going="dry"
+          onclick="setGoing('dry', this)"
+          class="going-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700"
+        >
+          ☀️ 1/3(日) 乾燥想定：良馬場
+        </button>
+        <button
+          type="button"
+          data-going="wet"
+          onclick="setGoing('wet', this)"
+          class="going-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700"
+        >
+          🌧️ 降雨悪化想定：重〜不良
+        </button>
+      </div>
+      <div id="goingPanel" class="space-y-2.5"></div>
+    </section>
+
+    <!-- 距離別トラックバイアス実測ダッシュボード -->
+    <section class="rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-5 shadow-lg">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="text-lg">📏</span>
+        <h2 class="text-sm sm:text-base font-extrabold text-slate-100">距離別トラックバイアス実測ダッシュボード</h2>
+      </div>
+
+      <!-- 距離切替タブ -->
+      <div class="flex flex-wrap gap-2 mb-4" id="distTabs">
+        <button type="button" data-dist="ALL" onclick="setDist('ALL', this)" class="dist-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-rose-600 text-white border-rose-500">全距離 (12R)</button>
+        <button type="button" data-dist="900m" onclick="setDist('900m', this)" class="dist-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700">900m (2R)</button>
+        <button type="button" data-dist="1400m" onclick="setDist('1400m', this)" class="dist-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700">1400m (5R)</button>
+        <button type="button" data-dist="1500m" onclick="setDist('1500m', this)" class="dist-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700">1500m (3R)</button>
+        <button type="button" data-dist="1600m" onclick="setDist('1600m', this)" class="dist-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700">1600m (1R)</button>
+        <button type="button" data-dist="2000m" onclick="setDist('2000m', this)" class="dist-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700">2000m (1R)</button>
+      </div>
+
+      <!-- KPIカード4枚 -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4" id="kpiGrid"></div>
+
+      <!-- 4角通過順別＆枠番区分別バーグラフ -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="rounded-xl bg-slate-800/70 border border-slate-700/70 p-3.5">
+          <h3 class="text-xs sm:text-sm font-extrabold text-slate-200 mb-3">🚩 4角通過順別 好走分布（馬券内／1着）</h3>
+          <div id="c4Chart" class="space-y-2.5"></div>
+        </div>
+        <div class="rounded-xl bg-slate-800/70 border border-slate-700/70 p-3.5">
+          <h3 class="text-xs sm:text-sm font-extrabold text-slate-200 mb-3">🎯 枠番区分別 好走分布（馬券内／1着）</h3>
+          <div id="wakuChart" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 前半 vs 後半 馬場推移 ＆ 道中捲り好走馬 -->
+    <section class="rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-4">
+      <div class="flex items-center gap-2">
+        <span class="text-lg">⏱️</span>
+        <h2 class="text-sm sm:text-base font-extrabold text-slate-100">前半(1〜6R) vs 後半(7〜12R) 馬場推移 ＆ 道中捲り分析</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="rounded-xl bg-slate-800/70 border border-slate-700/70 p-3.5">
+          <h3 class="text-sm font-extrabold text-amber-300 mb-2">🌅 前半 1R〜6R（ダート稍重）</h3>
+          <ul class="text-xs sm:text-sm text-slate-200 space-y-1.5">
+            <li>・<span class="font-bold text-rose-300">4角3番手以内：</span>14/18頭（<span class="font-black text-white">77.8%</span>）／ <span class="font-bold text-amber-300">勝馬 6/6頭（100%!!）</span></li>
+            <li>・<span class="font-bold">4角先頭：</span>7/18頭（38.9%）</li>
+            <li>・<span class="font-bold">枠順：</span>内4 / 中5 / <span class="font-bold text-sky-300">外9（50.0%）</span></li>
+            <li class="text-slate-300 pt-1 border-t border-slate-700/70">完全な「前残り＋外枠先行有利」。4角4番手以下からの勝ち馬ゼロ！</li>
+          </ul>
+        </div>
+        <div class="rounded-xl bg-slate-800/70 border border-slate-700/70 p-3.5">
+          <h3 class="text-sm font-extrabold text-sky-300 mb-2">🌇 後半 7R〜12R（ダート稍重・乾燥進行）</h3>
+          <ul class="text-xs sm:text-sm text-slate-200 space-y-1.5">
+            <li>・<span class="font-bold text-rose-300">4角3番手以内：</span>12/18頭（<span class="font-black text-white">66.7%</span>）／ <span class="font-bold text-amber-300">勝馬 5/6頭（83.3%）</span></li>
+            <li>・<span class="font-bold">4角先頭：</span>6/18頭（33.3%）</li>
+            <li>・<span class="font-bold">枠順：</span>内5 / 中5 / <span class="font-bold text-sky-300">外8（44.4%）</span></li>
+            <li class="text-slate-300 pt-1 border-t border-slate-700/70">前残り基調も、9R(4角4番手V)・12R(道中11頭抜き捲りV＆11番手2着)と終盤に差し・捲り台頭。</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 道中捲り好走馬テーブル -->
+      <div>
+        <h3 class="text-xs sm:text-sm font-extrabold text-slate-200 mb-2">🚀 道中捲り好走馬（初角→4角で3頭以上押し上げ）</h3>
+        <div class="table-scroll overflow-x-auto rounded-xl border border-slate-800">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[560px]">
+            <thead class="bg-slate-950 text-slate-400">
+              <tr>
+                <th class="py-2.5 px-3 font-bold">R</th>
+                <th class="py-2.5 px-3 font-bold">距離</th>
+                <th class="py-2.5 px-3 font-bold">着順</th>
+                <th class="py-2.5 px-3 font-bold">馬番・馬名</th>
+                <th class="py-2.5 px-3 font-bold">人気</th>
+                <th class="py-2.5 px-3 font-bold">通過順</th>
+                <th class="py-2.5 px-3 font-bold">押上げ</th>
+                <th class="py-2.5 px-3 font-bold">上り3F</th>
+              </tr>
+            </thead>
+            <tbody id="makuriBody" class="divide-y divide-slate-800 bg-slate-900/60"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 絞り込みレース結果一覧テーブル -->
+    <section class="rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-5 shadow-lg">
+      <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">📋</span>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-100">絞り込みレース結果一覧（馬券内1〜3着）</h2>
+        </div>
+        <span id="tableCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">全12R / 36頭</span>
+      </div>
+      <div class="table-scroll overflow-x-auto rounded-xl border border-slate-800">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[620px]">
+          <thead class="bg-slate-950 text-slate-400">
+            <tr>
+              <th class="py-2.5 px-3 font-bold">R</th>
+              <th class="py-2.5 px-3 font-bold">距離</th>
+              <th class="py-2.5 px-3 font-bold">着</th>
+              <th class="py-2.5 px-3 font-bold">枠・馬番</th>
+              <th class="py-2.5 px-3 font-bold">馬名</th>
+              <th class="py-2.5 px-3 font-bold">人気</th>
+              <th class="py-2.5 px-3 font-bold">通過順</th>
+              <th class="py-2.5 px-3 font-bold">上り</th>
+              <th class="py-2.5 px-3 font-bold">馬体重</th>
+            </tr>
+          </thead>
+          <tbody id="raceBody" class="divide-y divide-slate-800 bg-slate-900/60"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 翌日チャット引き継ぎ用メモプレビュー -->
+    <section class="rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-5 shadow-lg">
+      <div class="flex items-center justify-between flex-wrap gap-2 mb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">📝</span>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-100">翌日（1/3・日）チャット引き継ぎ用メモ</h2>
+        </div>
+        <button
+          type="button"
+          onclick="copyMemo()"
+          class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition"
+        >
+          📋 メモをコピー
+        </button>
+      </div>
+      <pre id="memoText" class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 text-xs sm:text-sm text-slate-200 whitespace-pre-wrap font-mono leading-relaxed overflow-x-auto"></pre>
+    </section>
+
+    <footer class="text-center text-xs text-slate-500 pt-2">
+      © 川崎競馬 トラックバイアス分析ツール｜2027/01/02(土) 全12R実測データ
+    </footer>
+  </div>
+
+  <!-- トースト通知 -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-full bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200 z-50 whitespace-nowrap"
+  >
+    コピーしました！
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 2027/01/02(土) 川崎競馬 全12R 実測データ（馬券内36頭）
+    // =========================================================================
+    const RACES = [
+      {
+        r: 1, dist: '1400m', n: 10,
+        top3: [
+          { rank: 1, waku: 5, num: 5, horse: 'リコーゴータ', pop: 1, pass: '6-3-3-3', c1: 6, c4: 3, ag: 40.6, wt: '+12' },
+          { rank: 2, waku: 8, num: 10, horse: 'ライセツ', pop: 3, pass: '2-2-1-2', c1: 2, c4: 2, ag: 41.3, wt: '-6' },
+          { rank: 3, waku: 6, num: 6, horse: 'アマミコ', pop: 4, pass: '1-1-1-1', c1: 1, c4: 1, ag: 41.7, wt: '-1' },
+        ],
+      },
+      {
+        r: 2, dist: '900m', n: 10,
+        top3: [
+          { rank: 1, waku: 8, num: 10, horse: 'キモサベ', pop: 2, pass: '1-1-1', c1: 1, c4: 1, ag: 37.7, wt: '+6' },
+          { rank: 2, waku: 5, num: 5, horse: 'ウンスイ', pop: 1, pass: '3-1-2', c1: 3, c4: 2, ag: 37.4, wt: '-2' },
+          { rank: 3, waku: 2, num: 2, horse: 'シガ', pop: 5, pass: '5-5-4', c1: 5, c4: 4, ag: 37.9, wt: '+2' },
+        ],
+      },
+      {
+        r: 3, dist: '1400m', n: 14,
+        top3: [
+          { rank: 1, waku: 8, num: 13, horse: 'レトレス', pop: 1, pass: '1-1-1-1', c1: 1, c4: 1, ag: 40.7, wt: '+7' },
+          { rank: 2, waku: 5, num: 8, horse: 'マイプレスティ', pop: 4, pass: '7-7-5-5', c1: 7, c4: 5, ag: 40.7, wt: '-1' },
+          { rank: 3, waku: 3, num: 4, horse: 'ディフィラリー', pop: 3, pass: '2-1-1-2', c1: 2, c4: 2, ag: 41.5, wt: '-11' },
+        ],
+      },
+      {
+        r: 4, dist: '1400m', n: 14,
+        top3: [
+          { rank: 1, waku: 6, num: 9, horse: 'ドウザンゴールド', pop: 1, pass: '5-5-4-3', c1: 5, c4: 3, ag: 40.0, wt: '+13' },
+          { rank: 2, waku: 8, num: 14, horse: 'ティンドラ', pop: 4, pass: '2-2-1-1', c1: 2, c4: 1, ag: 41.1, wt: '+1' },
+          { rank: 3, waku: 7, num: 11, horse: 'コッシーブリリアン', pop: 2, pass: '2-3-1-1', c1: 2, c4: 1, ag: 40.9, wt: '+3' },
+        ],
+      },
+      {
+        r: 5, dist: '1500m', n: 14,
+        top3: [
+          { rank: 1, waku: 6, num: 9, horse: 'ユタコハ', pop: 3, pass: '2-2-2-1', c1: 2, c4: 1, ag: 41.5, wt: '-12' },
+          { rank: 2, waku: 2, num: 2, horse: 'ササキントサ', pop: 4, pass: '6-6-5-3', c1: 6, c4: 3, ag: 41.4, wt: '-1' },
+          { rank: 3, waku: 3, num: 3, horse: 'ピーエムザスカイ', pop: 2, pass: '9-9-7-6', c1: 9, c4: 6, ag: 41.9, wt: '0' },
+        ],
+      },
+      {
+        r: 6, dist: '1400m', n: 12,
+        top3: [
+          { rank: 1, waku: 5, num: 5, horse: 'オニノタマゴ', pop: 7, pass: '4-4-3-3', c1: 4, c4: 3, ag: 40.7, wt: '-4' },
+          { rank: 2, waku: 7, num: 10, horse: 'クリノフローレンス', pop: 5, pass: '5-6-5-5', c1: 5, c4: 5, ag: 40.6, wt: '+3' },
+          { rank: 3, waku: 5, num: 6, horse: 'ヤマザキシキブ', pop: 2, pass: '1-1-1-1', c1: 1, c4: 1, ag: 41.7, wt: '+14' },
+        ],
+      },
+      {
+        r: 7, dist: '1400m', n: 12,
+        top3: [
+          { rank: 1, waku: 5, num: 6, horse: 'サンクリュウ', pop: 1, pass: '1-1-1-1', c1: 1, c4: 1, ag: 40.0, wt: '-3' },
+          { rank: 2, waku: 7, num: 9, horse: 'エールラヴィクトワ', pop: 2, pass: '5-5-4-4', c1: 5, c4: 4, ag: 39.5, wt: '-5' },
+          { rank: 3, waku: 8, num: 11, horse: 'ベルレオーネ', pop: 4, pass: '4-3-1-2', c1: 4, c4: 2, ag: 40.5, wt: '-2' },
+        ],
+      },
+      {
+        r: 8, dist: '1500m', n: 14,
+        top3: [
+          { rank: 1, waku: 3, num: 3, horse: 'ガイストゼーゲン', pop: 2, pass: '1-1-1-1', c1: 1, c4: 1, ag: 40.7, wt: '-18' },
+          { rank: 2, waku: 6, num: 9, horse: 'アリステア', pop: 5, pass: '4-5-3-3', c1: 4, c4: 3, ag: 40.9, wt: '-1' },
+          { rank: 3, waku: 8, num: 14, horse: 'ユウトザイシン', pop: 3, pass: '4-5-3-4', c1: 4, c4: 4, ag: 41.0, wt: '-7' },
+        ],
+      },
+      {
+        r: 9, dist: '900m', n: 12,
+        top3: [
+          { rank: 1, waku: 3, num: 3, horse: 'プレストヴィーナス', pop: 6, pass: '1-4-4', c1: 1, c4: 4, ag: 38.1, wt: '-3' },
+          { rank: 2, waku: 8, num: 12, horse: 'アタゴテンジン', pop: 1, pass: '4-1-1', c1: 4, c4: 1, ag: 38.3, wt: '+1' },
+          { rank: 3, waku: 4, num: 4, horse: 'ムーランアルザン', pop: 7, pass: '4-7-6', c1: 4, c4: 6, ag: 37.6, wt: '0' },
+        ],
+      },
+      {
+        r: 10, dist: '1500m', n: 14,
+        top3: [
+          { rank: 1, waku: 4, num: 5, horse: 'ファイヤーウィップ', pop: 2, pass: '1-1-1-1', c1: 1, c4: 1, ag: 39.4, wt: '-2' },
+          { rank: 2, waku: 2, num: 2, horse: 'ロックバンド', pop: 1, pass: '2-2-2-2', c1: 2, c4: 2, ag: 40.6, wt: '+7' },
+          { rank: 3, waku: 1, num: 1, horse: 'ベアアスムイ', pop: 3, pass: '3-3-3-2', c1: 3, c4: 2, ag: 40.8, wt: '-9' },
+        ],
+      },
+      {
+        r: 11, dist: '1600m', n: 12,
+        top3: [
+          { rank: 1, waku: 2, num: 2, horse: 'アランバローズ', pop: 3, pass: '4-3-4-3', c1: 4, c4: 3, ag: 38.3, wt: '0' },
+          { rank: 2, waku: 7, num: 9, horse: 'ジョージテソーロ', pop: 8, pass: '2-2-1-1', c1: 2, c4: 1, ag: 38.5, wt: '+3' },
+          { rank: 3, waku: 5, num: 5, horse: 'スマートサニー', pop: 4, pass: '5-5-6-6', c1: 5, c4: 6, ag: 38.1, wt: '-1' },
+        ],
+      },
+      {
+        r: 12, dist: '2000m', n: 14,
+        top3: [
+          { rank: 1, waku: 5, num: 7, horse: 'クロウソング', pop: 8, pass: '12-11-1-1', c1: 12, c4: 1, ag: 42.0, wt: '-3' },
+          { rank: 2, waku: 8, num: 13, horse: 'ガルバナム', pop: 12, pass: '13-13-12-11', c1: 13, c4: 11, ag: 41.6, wt: '-8' },
+          { rank: 3, waku: 6, num: 9, horse: 'ミノリクン', pop: 1, pass: '2-3-5-3', c1: 2, c4: 3, ag: 42.1, wt: '-2' },
+        ],
+      },
+    ];
+
+    // =========================================================================
+    // 2. 馬場状態シナリオ別ガイド（川崎1周1200m・直線300m・青森産海砂8.5cm）
+    // =========================================================================
+    const GOING_INFO = {
+      today: {
+        title: '📊 1/2(土) 実測：ダート稍重の傾向まとめ',
+        points: [
+          '<span class="font-bold text-rose-300">超前残り馬場：</span>4角3番手以内が<span class="font-bold text-white">勝率91.7%（11/12勝）・馬券内72.2%（26/36頭）</span>。4角先頭だけで7勝を独占。',
+          '<span class="font-bold text-sky-300">1400m（5R）：</span>外枠（6〜8枠）が<span class="font-bold text-white">60.0%（9/15頭）</span>と圧倒的！内枠（1〜3枠）はわずか1/15頭（6.7%）で揉まれない外好位が天国。',
+          '<span class="font-bold text-emerald-300">1500m（3R）：</span>普段は差しが利く距離だが、今日は内枠55.6%（5/9頭）＆4角3番手以内77.8%（7/9頭）と前残り決着。',
+          '<span class="font-bold text-amber-300">2000m（12R）：</span>終盤の乾燥＋長距離戦のみ、道中11頭抜き捲り（7クロウソング）＆大外追込（13ガルバナム）が炸裂。',
+        ],
+        warn: '⚠️ 危険パターン：1400mの内枠差し馬、および4角7番手以下の後方一気（全体で0-1-0/36・勝率0%）。',
+      },
+      dry: {
+        title: '☀️ 1/3(日) 乾燥想定：良馬場シミュレーション',
+        points: [
+          '<span class="font-bold text-amber-300">青森産海砂8.5cmのパワー要求UP：</span>水分が抜けて時計が0.8〜1.5秒掛かると、単騎逃げより<span class="font-bold text-white">「好位外2〜3番手」と「3角手前からの機動力捲り」</span>が強くなる。',
+          '<span class="font-bold text-sky-300">900m・1400m：</span>直線300mの短さから4角3番手以内が絶対軸。乾いて内ラチ沿いが深くなれば、1/2同様<span class="font-bold text-white">中〜外枠からスムーズに先行できる馬</span>が引き続き有利。',
+          '<span class="font-bold text-emerald-300">1500m・1600m：</span>稍重時より前が止まりやすくなり、<span class="font-bold text-white">4角4〜6番手の差し馬</span>の浮上に警戒（1500mの1枠切れ込み罠も要注意）。',
+          '<span class="font-bold text-purple-300">長距離（2000m〜2100m）：</span>12R同様に向正面〜3角からのロングスパート捲り決着を本線想定。',
+        ],
+        warn: '⚠️ 危険パターン：良馬場替わりで息の入らないハイペース競り合い逃げ馬（特に900m・1500mのテン激戦）。',
+      },
+      wet: {
+        title: '🌧️ 降雨悪化想定：重〜不良馬場シミュレーション',
+        points: [
+          '<span class="font-bold text-sky-300">イン前スピード決着へ強制シフト：</span>脚抜きが良くなると外々を回る距離ロスが致命傷になり、<span class="font-bold text-white">内枠（1〜3枠）×逃げ・2番手</span>の押し切りが激増。',
+          '<span class="font-bold text-rose-300">900m：</span>2・3枠の二の脚最速馬が連対をほぼ独占。4角4番手以下は物理的に届かない。',
+          '<span class="font-bold text-emerald-300">1400m・1500m：</span>持ち時計上位＆先行力特化型を最優先。差し馬は展開嵌まりの3着ヒモまで。',
+        ],
+        warn: '⚠️ 危険パターン：重〜不良での大外枠差し・追い込み馬（外回しロス＋前が止まらない二重苦）。',
+      },
+    };
+
+    // =========================================================================
+    // 3. コピー用テキスト（プロトコル結合で公開URL生成）
+    // =========================================================================
+    const PUBLIC_URL = 'https://' + 'xiaoyemuzhihong37-boop.github.io/keiba/kawasaki_bias_20270102.html';
+
+    const DISCORD_STR = [
+      '🏇 1/2(土) 川崎競馬トラックバイアス分析（ダート稍重・全12R実測）',
+      '🔥 4角3番手以内が勝率91.7%(11/12勝)・馬券内72.2%の超前残り！',
+      '🎯 1400mは外枠(6-8枠)が馬券内60%と大爆発／1500mは内枠55.6%優勢／2000mは道中11頭抜き捲り炸裂！',
+      '📊 距離別＆1/3(日)想定馬場ツールはこちら👇',
+      PUBLIC_URL,
+    ].join('\n');
+
+    const MEMO_STR = [
+      '【1/2(土) 川崎競馬トラックバイアス引き継ぎメモ】',
+      '■馬場：晴／ダート稍重（全12R・砂厚8.5cm）',
+      '■脚質：超前残り！4角3番手以内が勝率91.7%(11/12勝)・馬券内72.2%(26/36)。4角先頭7勝、4角7番手以下は0勝(馬券内1頭のみ)。',
+      '■枠順：全体は外枠(6-8枠)が47.2%(17/36)と優勢！',
+      '  ・1400m(5R)：4角3番手以内80.0%、外枠60.0%(9/15)・内枠6.7%(1/15)と揉まれない外好位天国。',
+      '  ・1500m(3R)：珍しく前残り(4角3番手以内77.8%)＆内枠55.6%(5/9)優勢。',
+      '  ・900m(2R)：先行〜好位差し(3枠・8枠が好走)。',
+      '  ・1600m(1R)：好位3番手→先行先頭→中団差し。',
+      '  ・2000m(1R)：道中11頭抜きロング捲りV(7クロウソング)＆大外追込2着で終盤は差し・捲り台頭。',
+      '■前半vs後半：前半(1-6R)は4角3番手以内77.8%・勝馬6/6(100%)、後半(7-12R)は66.7%・勝馬5/6(83.3%)。',
+      '■1/3(日)想定：晴れ乾燥で良馬場なら時計が掛かり、1400m外好位有利継続＋1500m/長距離は機動力捲り・差し警戒へ。',
+    ].join('\n');
+
+    // =========================================================================
+    // 4. クリップボードコピー（iFrame対応 execCommand フォールバック）
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.top = '-9999px';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        if (ok) {
+          showToast(successMsg);
+          return;
+        }
+      } catch (e) {
+        // Fallback below
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(() => showToast('コピーに失敗しました'));
+      } else {
+        showToast('コピーに失敗しました');
+      }
+    }
+
+    function copyDiscord() {
+      copyTextToClipboard(DISCORD_STR, '💬 Discord投稿文をコピーしました！');
+    }
+
+    function copyMemo() {
+      copyTextToClipboard(MEMO_STR, '📋 翌日引き継ぎメモをコピーしました！');
+    }
+
+    // =========================================================================
+    // 5. UI描画ロジック（馬場シナリオ・距離別ダッシュボード・捲り一覧）
+    // =========================================================================
+    function setGoing(key, btnEl) {
+      document.querySelectorAll('.going-tab').forEach((b) => {
+        b.className = 'going-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700';
+      });
+      if (btnEl) {
+        btnEl.className = 'going-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-sky-500 text-slate-950 border-sky-400';
+      }
+      const g = GOING_INFO[key];
+      document.getElementById('goingPanel').innerHTML = `
+        <div class="rounded-xl bg-sky-500/10 border border-sky-500/30 p-3.5 text-xs sm:text-sm">
+          <div class="font-extrabold text-sky-300 mb-2">${g.title}</div>
+          <ul class="space-y-1.5 list-disc pl-4 text-slate-200">
+            ${g.points.map((p) => `<li>${p}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="rounded-xl bg-rose-500/10 border border-rose-500/30 p-3 text-xs sm:text-sm text-rose-200 font-medium">
+          ${g.warn}
+        </div>
+      `;
+    }
+
+    function setDist(dist, btnEl) {
+      document.querySelectorAll('.dist-tab').forEach((b) => {
+        b.className = 'dist-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700';
+      });
+      if (btnEl) {
+        btnEl.className = 'dist-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-rose-600 text-white border-rose-500';
+      }
+
+      const filtered = dist === 'ALL' ? RACES : RACES.filter((rc) => rc.dist === dist);
+      const horses = [];
+      filtered.forEach((rc) => {
+        rc.top3.forEach((h) => horses.push({ ...h, r: rc.r, dist: rc.dist }));
+      });
+
+      const total = horses.length;
+      const rCount = filtered.length;
+      const c4Top3 = horses.filter((h) => h.c4 <= 3).length;
+      const wC4Top3 = horses.filter((h) => h.rank === 1 && h.c4 <= 3).length;
+      const c4First = horses.filter((h) => h.c4 === 1).length;
+      const wC4First = horses.filter((h) => h.rank === 1 && h.c4 === 1).length;
+      const outCnt = horses.filter((h) => h.waku >= 6).length;
+      const inCnt = horses.filter((h) => h.waku <= 3).length;
+
+      // KPIカード4枚
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="rounded-xl bg-slate-800/80 border border-slate-700/80 p-3">
+          <div class="text-[11px] font-semibold text-slate-400">4角3番手以内（馬券内）</div>
+          <div class="text-xl sm:text-2xl font-black text-rose-400 mt-0.5">${(c4Top3 / total * 100).toFixed(1)}%</div>
+          <div class="text-[11px] text-slate-300 mt-0.5">${c4Top3}/${total}頭（1着 ${wC4Top3}/${rCount}勝）</div>
+        </div>
+        <div class="rounded-xl bg-slate-800/80 border border-slate-700/80 p-3">
+          <div class="text-[11px] font-semibold text-slate-400">4角先頭（馬券内）</div>
+          <div class="text-xl sm:text-2xl font-black text-amber-400 mt-0.5">${(c4First / total * 100).toFixed(1)}%</div>
+          <div class="text-[11px] text-slate-300 mt-0.5">${c4First}/${total}頭（1着 ${wC4First}/${rCount}勝）</div>
+        </div>
+        <div class="rounded-xl bg-slate-800/80 border border-slate-700/80 p-3">
+          <div class="text-[11px] font-semibold text-slate-400">外枠 6〜8枠（馬券内）</div>
+          <div class="text-xl sm:text-2xl font-black text-sky-400 mt-0.5">${(outCnt / total * 100).toFixed(1)}%</div>
+          <div class="text-[11px] text-slate-300 mt-0.5">${outCnt}/${total}頭</div>
+        </div>
+        <div class="rounded-xl bg-slate-800/80 border border-slate-700/80 p-3">
+          <div class="text-[11px] font-semibold text-slate-400">内枠 1〜3枠（馬券内）</div>
+          <div class="text-xl sm:text-2xl font-black text-emerald-400 mt-0.5">${(inCnt / total * 100).toFixed(1)}%</div>
+          <div class="text-[11px] text-slate-300 mt-0.5">${inCnt}/${total}頭</div>
+        </div>
+      `;
+
+      // 4角通過順別バーグラフ
+      const c4Cats = [
+        { label: '4角 1番手', fn: (h) => h.c4 === 1, color: 'bg-rose-500' },
+        { label: '4角 2〜3番手', fn: (h) => h.c4 >= 2 && h.c4 <= 3, color: 'bg-amber-500' },
+        { label: '4角 4〜6番手', fn: (h) => h.c4 >= 4 && h.c4 <= 6, color: 'bg-sky-500' },
+        { label: '4角 7番手以下', fn: (h) => h.c4 >= 7, color: 'bg-purple-500' },
+      ];
+      document.getElementById('c4Chart').innerHTML = c4Cats.map((c) => {
+        const cnt = horses.filter(c.fn).length;
+        const wins = horses.filter((h) => h.rank === 1 && c.fn(h)).length;
+        const pct = (cnt / total * 100).toFixed(1);
+        return `
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-300 font-semibold">${c.label}</span>
+              <span class="text-slate-200"><b class="text-white">${cnt}/${total}</b> (${pct}%)｜1着 ${wins}勝</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden">
+              <div class="bar-fill h-full rounded-full ${c.color}" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 枠番区分別バーグラフ
+      const wCats = [
+        { label: '内枠 (1〜3枠)', fn: (h) => h.waku <= 3, color: 'bg-blue-500' },
+        { label: '中枠 (4〜5枠)', fn: (h) => h.waku >= 4 && h.waku <= 5, color: 'bg-amber-500' },
+        { label: '外枠 (6〜8枠)', fn: (h) => h.waku >= 6, color: 'bg-rose-500' },
+      ];
+      document.getElementById('wakuChart').innerHTML = wCats.map((c) => {
+        const cnt = horses.filter(c.fn).length;
+        const wins = horses.filter((h) => h.rank === 1 && c.fn(h)).length;
+        const pct = (cnt / total * 100).toFixed(1);
+        return `
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-300 font-semibold">${c.label}</span>
+              <span class="text-slate-200"><b class="text-white">${cnt}/${total}</b> (${pct}%)｜1着 ${wins}勝</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden">
+              <div class="bar-fill h-full rounded-full ${c.color}" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 件数バッジ＆結果テーブル更新
+      document.getElementById('tableCountBadge').textContent = `${dist === 'ALL' ? '全距離' : dist}：${rCount}R / ${total}頭`;
+      document.getElementById('raceBody').innerHTML = horses.map((h) => {
+        const wClass = h.waku <= 3
+          ? 'bg-blue-600 text-white'
+          : (h.waku <= 5 ? 'bg-amber-600 text-white' : 'bg-rose-600 text-white');
+        const rClass = h.rank === 1
+          ? 'text-amber-400 font-black'
+          : (h.rank === 2 ? 'text-slate-200 font-extrabold' : 'text-orange-400 font-extrabold');
+        return `
+          <tr class="hover:bg-slate-800/60 transition">
+            <td class="py-2 px-3 font-bold text-slate-200">${h.r}R</td>
+            <td class="py-2 px-3 text-slate-300">${h.dist}</td>
+            <td class="py-2 px-3 ${rClass}">${h.rank}着</td>
+            <td class="py-2 px-3 whitespace-nowrap">
+              <span class="inline-block px-1.5 py-0.5 rounded text-[11px] font-extrabold ${wClass}">${h.waku}枠</span>
+              <span class="ml-1 font-bold text-slate-200">${h.num}番</span>
+            </td>
+            <td class="py-2 px-3 font-bold text-white whitespace-nowrap">${h.horse}</td>
+            <td class="py-2 px-3 text-slate-300 whitespace-nowrap">${h.pop}人気</td>
+            <td class="py-2 px-3 font-mono text-slate-200 whitespace-nowrap">${h.pass}</td>
+            <td class="py-2 px-3 font-mono text-sky-300">${h.ag.toFixed(1)}</td>
+            <td class="py-2 px-3 font-mono text-slate-300">${h.wt}kg</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderMakuri() {
+      const list = [];
+      RACES.forEach((rc) => {
+        rc.top3.forEach((h) => {
+          const diff = h.c1 - h.c4;
+          if (diff >= 3) {
+            list.push({ ...h, r: rc.r, dist: rc.dist, diff });
+          }
+        });
+      });
+      list.sort((a, b) => b.diff - a.diff || a.r - b.r);
+
+      document.getElementById('makuriBody').innerHTML = list.map((h) => {
+        const rClass = h.rank === 1
+          ? 'text-amber-400 font-black'
+          : (h.rank === 2 ? 'text-slate-200 font-extrabold' : 'text-orange-400 font-extrabold');
+        return `
+          <tr class="hover:bg-slate-800/60 transition">
+            <td class="py-2 px-3 font-bold text-slate-200">${h.r}R</td>
+            <td class="py-2 px-3 text-slate-300">${h.dist}</td>
+            <td class="py-2 px-3 ${rClass}">${h.rank}着</td>
+            <td class="py-2 px-3 font-bold text-white whitespace-nowrap">${h.num} ${h.horse}</td>
+            <td class="py-2 px-3 text-slate-300 whitespace-nowrap">${h.pop}人気</td>
+            <td class="py-2 px-3 font-mono text-slate-200 whitespace-nowrap">${h.pass}</td>
+            <td class="py-2 px-3 font-extrabold text-emerald-400 whitespace-nowrap">+${h.diff}頭抜き</td>
+            <td class="py-2 px-3 font-mono text-sky-300">${h.ag.toFixed(1)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // 初期化
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('memoText').textContent = MEMO_STR;
+      setGoing('today', document.querySelector('.going-tab[data-going="today"]'));
+      setDist('ALL', document.querySelector('.dist-tab[data-dist="ALL"]'));
+      renderMakuri();
+    });
+  </script>
+</body>
+</html>
